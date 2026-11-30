@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getInwardEngine } from '../native/InwardEngineProvider';
+
 import type { Checkin, CheckinInput } from '../native/InwardEngine';
+import { getInwardEngine } from '../native/InwardEngineProvider';
 
 export function useCheckins(fromIso?: string, toIso?: string) {
   const [data, setData] = useState<Checkin[]>([]);

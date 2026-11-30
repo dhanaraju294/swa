@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/morning.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FDF6EC"
+      "backgroundColor": "#FAF7F0"
     },
     "ios": {
       "supportsTablet": true,
@@ -24,7 +24,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FDF6EC"
+        "backgroundColor": "#FAF7F0"
       },
       "package": "com.inwardjourney.app",
       "allowBackup": false,

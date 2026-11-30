@@ -1,25 +1,28 @@
 import React from 'react';
-import { Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, TextStyle } from 'react-native';
 
-import { spacing } from './tokens';
+import { colors, type } from './tokens';
 
 type Props = {
   label: string;
   color?: string;
+  style?: TextStyle;
 };
 
-export function EyebrowLabel({ label, color }: Props) {
-  return <Text style={[styles.label, color && { color }]}>{label}</Text>;
+/**
+ * A quiet section label. Sentence case, secondary color — grouping comes from
+ * proximity and weight of the content below it, not from shouty tracking.
+ */
+export function EyebrowLabel({ label, color, style }: Props) {
+  return <Text style={[styles.label, color && { color }, style]}>{label}</Text>;
 }
 
 const styles = StyleSheet.create({
   label: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 10.5,
-    fontWeight: '800',
-    color: '#6B6560',
-    letterSpacing: 3.5,
-    textTransform: 'uppercase',
-    marginBottom: spacing.sm,
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.inkSoft,
+    marginBottom: 8,
   },
 });

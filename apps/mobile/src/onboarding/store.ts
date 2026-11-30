@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { getOrCreateDeviceId, clearDeviceId, DEVICE_ID_KEY } from './deviceId';
 import { emptyDraft, parseRecord, type OnboardingDraft, type OnboardingRecord } from './types';
 
@@ -32,7 +33,7 @@ export async function upsertOnboardingDraft(
     step: opts.step,
     completed: opts.completed ?? existing?.completed ?? false,
     pendingSync: opts.pendingSync ?? true,
-    syncedAt: opts.syncedAt === undefined ? existing?.syncedAt ?? null : opts.syncedAt,
+    syncedAt: opts.syncedAt === undefined ? (existing?.syncedAt ?? null) : opts.syncedAt,
     updatedAt: new Date().toISOString(),
   };
   await writeOnboardingRecord(record);

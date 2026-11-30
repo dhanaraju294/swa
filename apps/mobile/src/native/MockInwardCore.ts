@@ -3,6 +3,9 @@
 // memory and is persisted write-through to AsyncStorage (key
 // `inward-mock-engine-v2`) so previews keep their data across reloads and
 // "Delete All Data" clears it for real.
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import type { InwardEngine } from './InwardEngine';
 import type {
   AppSettings,
   AppSettingsInput,
@@ -21,9 +24,7 @@ import type {
   SpotCheckinInput,
   Streak,
 } from './generated/inward_core';
-import type { InwardEngine } from './InwardEngine';
 import { seededJournalDay } from './seedContent';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -183,9 +184,7 @@ export class MockCoreEngine implements InwardEngine {
   }
 
   async listOnTheSpot(limit: number): Promise<OnTheSpotEntry[]> {
-    return [...this.onTheSpot]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, limit);
+    return [...this.onTheSpot].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
   }
 
   async saveSpotCheckin(input: SpotCheckinInput): Promise<SpotCheckin> {
@@ -206,9 +205,7 @@ export class MockCoreEngine implements InwardEngine {
   }
 
   async listSpotCheckins(limit: number): Promise<SpotCheckin[]> {
-    return [...this.spotCheckins]
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, limit);
+    return [...this.spotCheckins].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, limit);
   }
 
   async getJournalDay(journalId: string, day: number): Promise<JournalDay> {
@@ -234,9 +231,7 @@ export class MockCoreEngine implements InwardEngine {
         completedDays: [] as number[],
         updatedAt: nowIso(),
       };
-      const completed = current.completedDays.includes(day)
-        ? current.completedDays
-        : [...current.completedDays, day];
+      const completed = current.completedDays.includes(day) ? current.completedDays : [...current.completedDays, day];
       this.progress[jid] = {
         journalId: jid,
         currentDay: Math.max(current.currentDay, day + 1),
@@ -251,7 +246,7 @@ export class MockCoreEngine implements InwardEngine {
       mark(other);
     }
     if (journalId === 'daily-path') {
-      const awards: Array<[string, number]> = [
+      const awards: [string, number][] = [
         ['path-notice', 7],
         ['path-understand', 14],
         ['path-choose', 21],
@@ -286,12 +281,7 @@ export class MockCoreEngine implements InwardEngine {
     };
   }
 
-  async saveReflection(
-    journalId: string,
-    day: number,
-    prompt: string,
-    response: string,
-  ): Promise<Reflection> {
+  async saveReflection(journalId: string, day: number, prompt: string, response: string): Promise<Reflection> {
     const reflection: Reflection = {
       id: newId(),
       journalId,
@@ -315,9 +305,7 @@ export class MockCoreEngine implements InwardEngine {
   }
 
   async listReflections(journalId?: string): Promise<Reflection[]> {
-    const list = journalId
-      ? this.reflections.filter((r) => r.journalId === journalId)
-      : this.reflections;
+    const list = journalId ? this.reflections.filter((r) => r.journalId === journalId) : this.reflections;
     return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
 
@@ -389,9 +377,7 @@ export class MockCoreEngine implements InwardEngine {
     // 3) Persist the cleared state through the same chain (no removeItem race:
     //    the write is ordered after everything queued before it).
     this.persistChain = this.persistChain
-      .then(() =>
-        AsyncStorage.setItem(MOCK_STORE_KEY, JSON.stringify(this.snapshot())),
-      )
+      .then(() => AsyncStorage.setItem(MOCK_STORE_KEY, JSON.stringify(this.snapshot())))
       .catch(() => undefined);
     await this.flushPersist();
   }

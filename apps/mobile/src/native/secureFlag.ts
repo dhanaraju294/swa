@@ -5,8 +5,8 @@
 // launch (the onboarding flag could never be persisted). This helper tries
 // SecureStore first and falls back to localStorage on web so the flag survives
 // reloads in browser previews while remaining secure on real devices.
-import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { Platform } from 'react-native';
 
 const isWeb = Platform.OS === 'web';
 

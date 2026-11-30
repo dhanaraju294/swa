@@ -1,8 +1,9 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { colors, spacing, shadow } from '../../design-system/tokens';
+import { colors, spacing } from '../../design-system/tokens';
 import type { JourneyCatalog, PartStatus } from '../../journey/types';
 
 type Props = {
@@ -70,8 +71,16 @@ export function PathMap({ catalog, exerciseDay, statusByDay, onPressDay }: Props
   return (
     <View style={[styles.map, { width, height: layout.height }]}>
       <Svg width={width} height={layout.height} style={StyleSheet.absoluteFill} accessible={false}>
-        <Path d={pathD} stroke="#DCD3C0" strokeWidth={10} fill="none" strokeLinecap="round" />
-        <Path d={pathD} stroke="#A3BD96" strokeWidth={4} fill="none" strokeLinecap="round" strokeDasharray="2 10" />
+        <Path d={pathD} stroke={colors.paperSunken} strokeWidth={10} fill="none" strokeLinecap="round" />
+        <Path
+          d={pathD}
+          stroke={colors.leaf}
+          strokeWidth={3}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray="2 10"
+          opacity={0.8}
+        />
       </Svg>
 
       {catalog.units.map((unit) => {
@@ -80,11 +89,8 @@ export function PathMap({ catalog, exerciseDay, statusByDay, onPressDay }: Props
         const unitDone = unit.days.every((day) => Boolean(statusByDay[day]?.exercise));
         const unitCurrent = unit.days.includes(exerciseDay);
         return (
-          <View
-            key={unit.id}
-            style={[styles.unitBanner, { top: first.y - 70, backgroundColor: unit.tint, borderColor: unit.color }]}
-          >
-            <Text style={styles.unitEyebrow}>{unitDone ? 'COMPLETE' : unitCurrent ? 'IN PROGRESS' : 'UNIT'}</Text>
+          <View key={unit.id} style={[styles.unitBanner, { top: first.y - 70, backgroundColor: unit.tint }]}>
+            <Text style={styles.unitEyebrow}>{unitDone ? 'Complete' : unitCurrent ? 'In progress' : 'Unit'}</Text>
             <Text style={styles.unitTitle}>{unit.title}</Text>
             <Text style={styles.unitSub}>{unit.subtitle}</Text>
           </View>
@@ -98,8 +104,8 @@ export function PathMap({ catalog, exerciseDay, statusByDay, onPressDay }: Props
         const locked = node.day > exerciseDay && !done;
         const catalogDay = catalog.days.find((entry) => entry.day === node.day);
         const exerciseTitle = catalogDay?.exerciseTitle || catalogDay?.theme || `Day ${node.day} exercise`;
-        const fill = done ? '#DCE9D4' : current ? '#F6C453' : '#EFE8DC';
-        const ring = current ? '#8B631A' : done ? colors.leafInk : '#D8CFC0';
+        const fill = done ? colors.leafSoft : current ? colors.gold : colors.surfaceTint;
+        const ring = current ? colors.goldInk : done ? colors.leaf : colors.hairline;
         const stateLabel = locked
           ? 'Locked until this exercise is reached.'
           : done
@@ -113,7 +119,7 @@ export function PathMap({ catalog, exerciseDay, statusByDay, onPressDay }: Props
           <View style={styles.nodeContent}>
             <View style={[styles.nodeDisc, { backgroundColor: fill, borderColor: ring }]}>
               {done ? (
-                <Text style={styles.nodeCheck}>✓</Text>
+                <Ionicons name="checkmark" size={22} color={colors.leafInk} accessible={false} />
               ) : (
                 <Text style={[styles.nodeNum, current && styles.nodeNumCurrent, locked && styles.nodeNumLocked]}>
                   {node.day}
@@ -126,7 +132,7 @@ export function PathMap({ catalog, exerciseDay, statusByDay, onPressDay }: Props
             {current ? (
               <View style={styles.character}>
                 <View style={styles.trackMarker}>
-                  <Text style={styles.trackMarkerText}>Exercise</Text>
+                  <Text style={styles.trackMarkerText}>Here</Text>
                 </View>
               </View>
             ) : null}
@@ -176,31 +182,29 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 12,
     right: 12,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: 16,
-    borderWidth: 1.5,
-    ...shadow.soft,
   },
   unitEyebrow: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1.4,
+    lineHeight: 16,
     color: colors.inkSoft,
   },
   unitTitle: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 20,
+    lineHeight: 28,
     fontWeight: '600',
     color: colors.ink,
   },
   unitSub: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
-    color: colors.inkSoft,
-    marginTop: 1,
     lineHeight: 18,
+    color: colors.inkSoft,
+    marginTop: 2,
   },
   nodeHitTarget: {
     position: 'absolute',
@@ -215,41 +219,36 @@ const styles = StyleSheet.create({
     width: NODE,
     height: NODE,
     borderRadius: NODE / 2,
-    borderWidth: 3,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadow.soft,
   },
   nodeNum: {
-    fontFamily: 'Fraunces_700Bold',
+    fontFamily: 'Fraunces_600SemiBold',
     fontSize: 20,
-    fontWeight: '700',
+    lineHeight: 28,
+    fontWeight: '600',
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
   },
   nodeNumCurrent: {
-    color: '#5A4318',
-  },
-  nodeCheck: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#3E5A42',
+    color: colors.goldInk,
   },
   nodeNumLocked: {
-    color: colors.ghost,
+    color: colors.inkMuted,
   },
   nodeLabel: {
-    marginTop: 6,
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 11.5,
-    fontWeight: '700',
+    marginTop: 8,
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
     color: colors.ink,
     textAlign: 'center',
-    lineHeight: 15,
     width: HIT_TARGET_WIDTH,
   },
   nodeLabelLocked: {
-    color: colors.ghost,
+    color: colors.inkMuted,
+    fontFamily: 'Nunito_400Regular',
   },
   character: {
     position: 'absolute',
@@ -258,17 +257,16 @@ const styles = StyleSheet.create({
   },
   trackMarker: {
     borderRadius: 10,
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#A38A58',
-    backgroundColor: colors.white,
-    paddingHorizontal: 6,
+    borderColor: colors.hairline,
+    paddingHorizontal: 8,
     paddingVertical: 4,
-    ...shadow.soft,
   },
   trackMarkerText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 10,
-    fontWeight: '800',
-    color: colors.ink,
+    lineHeight: 14,
+    color: colors.goldInk,
   },
 });

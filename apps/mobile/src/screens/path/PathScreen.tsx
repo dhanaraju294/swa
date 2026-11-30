@@ -1,19 +1,30 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useIsFocused } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PathMap } from './PathMap';
 import { Button } from '../../design-system/Button';
+import { PressableScale } from '../../design-system/PressableScale';
+import { SkeletonPulse } from '../../design-system/motion';
 import { colors, spacing, radius } from '../../design-system/tokens';
 import { useDailyCatalog } from '../../hooks/useDailyJourney';
 
 export default function PathScreen() {
   const router = useRouter();
   const focused = useIsFocused();
-  const { catalog, loading, refresh, exerciseDay, exerciseCompletedDays, statusByDay, total, exerciseNextLocked: nextDayLocked } =
-    useDailyCatalog();
+  const {
+    catalog,
+    loading,
+    refresh,
+    exerciseDay,
+    exerciseCompletedDays,
+    statusByDay,
+    total,
+    exerciseNextLocked: nextDayLocked,
+  } = useDailyCatalog();
 
   // Refresh when the tab gains focus (coming back from an exercise).
   useEffect(() => {
@@ -39,8 +50,14 @@ export default function PathScreen() {
   if (loading && !catalog) {
     return (
       <SafeAreaView style={styles.center} edges={['top']}>
-        <ActivityIndicator color={colors.leafInk} accessibilityLabel="Loading your path" />
-        <Text style={styles.muted}>Opening your path…</Text>
+        <View style={{ width: '100%', maxWidth: 360 }}>
+          <SkeletonPulse width={120} height={20} radius={8} />
+          <SkeletonPulse height={280} radius={20} style={{ marginTop: 20 }} />
+          <SkeletonPulse height={72} radius={16} style={{ marginTop: 20 }} />
+        </View>
+        <Text style={styles.muted} accessibilityLabel="Loading your path">
+          Opening your path…
+        </Text>
       </SafeAreaView>
     );
   }
@@ -50,7 +67,7 @@ export default function PathScreen() {
       <SafeAreaView style={styles.center} edges={['top']}>
         <Text style={styles.title}>The path is taking a moment.</Text>
         <Text style={styles.muted}>Your saved progress is safe. Check your connection, then try again.</Text>
-        <Button title="Try again" onPress={refresh} color={colors.leaf} style={{ marginTop: spacing.lg }} />
+        <Button title="Try again" onPress={refresh} style={{ marginTop: spacing.lg }} />
       </SafeAreaView>
     );
   }
@@ -76,32 +93,39 @@ export default function PathScreen() {
           </Text>
         ) : null}
 
-        <View style={styles.exerciseCardWrap}>
-          <TouchableOpacity
-            onPress={() => openExercise()}
-            activeOpacity={0.9}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel={`${allExercisesDone ? 'Review' : 'Open'} exercise, Day ${exerciseDay}. ${exerciseDone ? 'Complete' : 'Still open'}.`}
-            accessibilityHint="Exercise progress is separate from reflections. You stay on the current day until the exercise is complete, and the next day opens the following day."
-          >
-            <View style={styles.exerciseCard}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.exerciseTitle}>
-                  {allExercisesDone ? 'Review exercises' : `Exercise · Day ${exerciseDay}`}
-                </Text>
-                <Text style={styles.exerciseSub}>
-                  {allExercisesDone
-                    ? `All ${total} exercises are complete.`
-                    : nextDayLocked
-                      ? `Completed. Day ${exerciseDay + 1} opens tomorrow.`
-                      : `${exerciseDone ? 'Completed' : 'Still open'}. Finish this exercise to unlock the next day.`}
-                </Text>
-              </View>
-              <Text style={styles.exerciseLeaf}>🌱</Text>
+        <PressableScale
+          onPress={() => openExercise()}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel={`${allExercisesDone ? 'Review' : 'Open'} exercise, Day ${exerciseDay}. ${exerciseDone ? 'Complete' : 'Still open'}.`}
+          accessibilityHint="Exercise progress is separate from reflections. You stay on the current day until the exercise is complete, and the next day opens the following day."
+          style={styles.exerciseCardWrap}
+        >
+          <View style={styles.exerciseCard}>
+            <View style={styles.exerciseIcon}>
+              <Ionicons name="leaf" size={20} color={colors.leafInk} accessible={false} />
             </View>
-          </TouchableOpacity>
-        </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.exerciseTitle}>
+                {allExercisesDone ? 'Review exercises' : `Exercise · Day ${exerciseDay}`}
+              </Text>
+              <Text style={styles.exerciseSub}>
+                {allExercisesDone
+                  ? `All ${total} exercises are complete.`
+                  : nextDayLocked
+                    ? `Completed. Day ${exerciseDay + 1} opens tomorrow.`
+                    : `${exerciseDone ? 'Completed' : 'Still open'}. Finish this exercise to unlock the next day.`}
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={colors.inkMuted}
+              accessible={false}
+              style={{ marginLeft: 4 }}
+            />
+          </View>
+        </PressableScale>
         <View style={{ height: 40 }} />
       </ScrollView>
     </SafeAreaView>
@@ -109,59 +133,68 @@ export default function PathScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.cream },
+  container: { flex: 1, backgroundColor: colors.paper },
   center: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.cream,
+    backgroundColor: colors.paper,
     padding: spacing.xl,
   },
-  title: { fontFamily: 'Fraunces_600SemiBold', fontSize: 28, fontWeight: '600', color: colors.ink },
+  title: {
+    fontFamily: 'Fraunces_600SemiBold',
+    fontSize: 26,
+    lineHeight: 34,
+    fontWeight: '600',
+    color: colors.ink,
+    textAlign: 'center',
+  },
   muted: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
+    lineHeight: 19,
     color: colors.inkSoft,
-    marginTop: spacing.sm,
+    marginTop: 8,
     textAlign: 'center',
   },
   header: {
     alignItems: 'center',
     paddingTop: spacing.lg,
-    paddingBottom: spacing.xs,
+    paddingBottom: 4,
   },
   headerTitle: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 20,
+    lineHeight: 28,
     fontWeight: '600',
     color: colors.ink,
   },
   content: { paddingHorizontal: spacing.lg, paddingBottom: 100 },
   mapHead: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 12,
-    fontWeight: '700',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.inkSoft,
     textAlign: 'center',
     marginBottom: spacing.md,
-    letterSpacing: 0.2,
   },
   foot: {
     fontFamily: 'Nunito_400Regular',
-    fontSize: 11.5,
-    color: colors.ghost,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: spacing.md,
-    marginBottom: spacing.sm,
-    lineHeight: 17,
+    marginBottom: 8,
+    fontVariant: ['tabular-nums'],
   },
   lockNote: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 12.5,
-    fontWeight: '700',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.leafInk,
     textAlign: 'center',
-    marginBottom: spacing.sm,
+    marginBottom: 8,
   },
   exerciseCardWrap: {
     marginTop: spacing.lg,
@@ -169,25 +202,34 @@ const styles = StyleSheet.create({
   exerciseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: '#F6F1E7',
+    gap: 12,
+    backgroundColor: colors.surface,
     borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     padding: spacing.lg,
+  },
+  exerciseIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.leafSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   exerciseTitle: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 17,
+    lineHeight: 24,
     fontWeight: '600',
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
   },
   exerciseSub: {
     fontFamily: 'Nunito_400Regular',
-    fontSize: 12.5,
-    color: colors.inkSoft,
-    marginTop: 3,
+    fontSize: 13,
     lineHeight: 18,
-  },
-  exerciseLeaf: {
-    fontSize: 30,
+    color: colors.inkSoft,
+    marginTop: 4,
   },
 });

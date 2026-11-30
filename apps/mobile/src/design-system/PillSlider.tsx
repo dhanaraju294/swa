@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, StyleSheet, PanResponder, type LayoutChangeEvent } from 'react-native';
 
-import { colors, spacing } from './tokens';
+import { colors, type } from './tokens';
 
 type Props = {
   label?: string;
@@ -107,19 +107,18 @@ export function PillSlider({ label, accessibilityLabel, value, onChange, color =
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: spacing.md,
+    marginBottom: 12,
   },
   label: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 12,
-    fontWeight: '800',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.ink,
     marginBottom: 8,
-    textTransform: 'uppercase',
   },
   track: {
-    height: 44,
-    borderRadius: 22,
+    height: 40,
+    borderRadius: 20,
     position: 'relative',
     justifyContent: 'center',
   },
@@ -127,30 +126,30 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    top: 13,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#F0E8D8',
+    top: 15,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: colors.paperSunken,
   },
   fill: {
     position: 'absolute',
     left: 0,
-    top: 13,
-    bottom: 13,
-    borderRadius: 9,
+    top: 15,
+    bottom: 15,
+    borderRadius: 5,
   },
   thumb: {
     position: 'absolute',
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     top: 8,
-    marginLeft: -14,
+    marginLeft: -12,
     borderWidth: 2,
-    borderColor: colors.white,
-    shadowColor: '#3A3A3A',
+    borderColor: colors.surface,
+    shadowColor: colors.ink,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.18,
+    shadowOpacity: 0.14,
     shadowRadius: 5,
     elevation: 3,
   },

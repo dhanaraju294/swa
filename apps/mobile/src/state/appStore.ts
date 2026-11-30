@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+
 import type { AppSettings, Profile } from '../native/InwardEngine';
 
 export type ReminderSlot = {
@@ -17,7 +18,12 @@ export const DEFAULT_REMINDERS: ReminderPrefs = {
 };
 
 export function parseReminders(raw?: string): ReminderPrefs {
-  if (!raw) return { ...DEFAULT_REMINDERS, morning: { ...DEFAULT_REMINDERS.morning }, evening: { ...DEFAULT_REMINDERS.evening } };
+  if (!raw)
+    return {
+      ...DEFAULT_REMINDERS,
+      morning: { ...DEFAULT_REMINDERS.morning },
+      evening: { ...DEFAULT_REMINDERS.evening },
+    };
   const trimmed = raw.trim();
   if (/^\d{1,2}:\d{2}$/.test(trimmed)) {
     return {
@@ -61,7 +67,9 @@ export function normalizeTime(value: string): string {
 }
 
 export function splitTime(value: string): { hour: number; minute: number } {
-  const [h, m] = normalizeTime(value).split(':').map((n) => parseInt(n, 10));
+  const [h, m] = normalizeTime(value)
+    .split(':')
+    .map((n) => parseInt(n, 10));
   return { hour: h, minute: m };
 }
 

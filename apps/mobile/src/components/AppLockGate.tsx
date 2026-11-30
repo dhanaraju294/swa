@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity } from 'react-native';
 
 import { Button } from '../design-system/Button';
 import { PetalMark } from '../design-system/PetalMark';
@@ -95,7 +95,7 @@ export default function AppLockGate() {
             setCode(text.replace(/[^0-9]/g, '').slice(0, 4));
           }}
           placeholder="••••"
-          placeholderTextColor={colors.ghost}
+          placeholderTextColor={colors.inkMuted}
           secureTextEntry
           keyboardType="number-pad"
           maxLength={4}
@@ -116,7 +116,6 @@ export default function AppLockGate() {
         <Button
           title={authenticating ? 'Checking…' : 'Unlock'}
           onPress={submit}
-          color={colors.gold}
           style={styles.button}
           disabled={authenticating}
           loading={authenticating}
@@ -147,7 +146,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: colors.cream,
+    backgroundColor: colors.paper,
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.lg,
@@ -156,18 +155,17 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     maxWidth: 340,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     padding: spacing.xl,
     alignItems: 'center',
-    ...Platform.select({
-      ios: { shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 20, shadowOffset: { width: 0, height: 8 } },
-      android: { elevation: 6 },
-    }),
   },
   title: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 24,
+    lineHeight: 32,
     fontWeight: '600',
     color: colors.ink,
     marginTop: spacing.md,
@@ -175,43 +173,47 @@ const styles = StyleSheet.create({
   subtitle: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
+    lineHeight: 19,
     color: colors.inkSoft,
-    marginTop: spacing.xs,
+    marginTop: 4,
     marginBottom: spacing.lg,
     textAlign: 'center',
   },
   input: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 28,
+    lineHeight: 36,
     letterSpacing: 12,
     color: colors.ink,
-    borderBottomWidth: 2,
+    borderBottomWidth: 1,
     borderBottomColor: colors.writingLine,
-    paddingVertical: spacing.md,
+    paddingVertical: 12,
     width: '80%',
     textAlign: 'center',
+    fontVariant: ['tabular-nums'],
   },
   inputError: {
-    borderBottomColor: '#8A3B24',
+    borderBottomColor: colors.error,
   },
   error: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    color: '#8A3B24',
-    marginTop: spacing.sm,
+    lineHeight: 17,
+    color: colors.error,
+    marginTop: 8,
   },
   button: {
     marginTop: spacing.lg,
     width: '100%',
   },
   biometric: {
-    marginTop: spacing.md,
-    padding: spacing.sm,
+    marginTop: 12,
+    padding: 8,
   },
   biometricText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 13,
-    fontWeight: '700',
+    lineHeight: 18,
     color: colors.leafInk,
   },
 });

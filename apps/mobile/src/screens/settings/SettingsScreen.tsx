@@ -1,13 +1,15 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useIsFocused } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Modal, View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity } from 'react-native';
+import { Modal, View, Text, StyleSheet, ScrollView, Switch } from 'react-native';
 
 import { Button } from '../../design-system/Button';
 import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
+import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
-import { colors, spacing } from '../../design-system/tokens';
+import { colors, spacing, radius } from '../../design-system/tokens';
 import { useStreak } from '../../hooks/useAwareness';
 import { useExportData } from '../../hooks/useExport';
 import { useProfile, useSettings, useDeleteAllData } from '../../hooks/useProfile';
@@ -299,7 +301,10 @@ export default function SettingsScreen() {
   return (
     <>
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        <Text style={styles.title}>Settings</Text>
+        <View style={styles.titleRow}>
+          <Ionicons name="person-outline" size={22} color={colors.ink} accessible={false} />
+          <Text style={styles.title}>You</Text>
+        </View>
         <Text style={styles.subtitle}>Your space, your rules.</Text>
         {notice ? (
           <Text
@@ -311,9 +316,9 @@ export default function SettingsScreen() {
           </Text>
         ) : null}
 
-        <Card style={styles.card}>
-          <EyebrowLabel label="PROFILE" />
-          <Text style={styles.label}>Display Name</Text>
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Profile" />
+          <Text style={styles.label}>Display name</Text>
           <WritingLineInput
             value={displayName}
             onChangeText={(value) => {
@@ -327,59 +332,70 @@ export default function SettingsScreen() {
             returnKeyType="done"
           />
           <Button
-            title={savingName ? 'Saving…' : 'Save Name'}
+            title={savingName ? 'Saving…' : 'Save name'}
             onPress={handleSaveName}
             variant="secondary"
-            color={colors.sage}
             disabled={savingName}
             loading={savingName}
-            style={{ marginTop: spacing.md }}
+            style={{ marginTop: 12 }}
           />
         </Card>
 
-        <Card style={styles.card}>
-          <EyebrowLabel label="LITTLE CELEBRATIONS" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Little celebrations" />
           <View style={styles.row}>
             <View style={styles.rowInfo}>
               <Text style={styles.rowLabel}>Celebration sounds</Text>
               <Text style={styles.rowDesc}>A cheerful sound when you finish an exercise. Home stays quiet.</Text>
             </View>
-            <Switch value={celebrationSound} onValueChange={setCelebrationSound} trackColor={{ true: colors.sage, false: '#E0DAD0' }} accessibilityLabel="Celebration sounds" />
+            <Switch
+              value={celebrationSound}
+              onValueChange={setCelebrationSound}
+              trackColor={{ true: colors.leaf, false: colors.paperSunken }}
+              accessibilityLabel="Celebration sounds"
+            />
           </View>
+          <View style={styles.rowGap} />
           <View style={styles.row}>
             <View style={styles.rowInfo}>
               <Text style={styles.rowLabel}>Celebration haptics</Text>
-              <Text style={styles.rowDesc}>Gentle taps with Sprout’s jumps and applause on supported devices.</Text>
+              <Text style={styles.rowDesc}>Gentle taps with Sprout's jumps and applause on supported devices.</Text>
             </View>
-            <Switch value={celebrationHaptics} onValueChange={setCelebrationHaptics} trackColor={{ true: colors.sage, false: '#E0DAD0' }} accessibilityLabel="Celebration haptics" />
+            <Switch
+              value={celebrationHaptics}
+              onValueChange={setCelebrationHaptics}
+              trackColor={{ true: colors.leaf, false: colors.paperSunken }}
+              accessibilityLabel="Celebration haptics"
+            />
           </View>
         </Card>
 
         {widget.supported ? (
-          <Card style={styles.card}>
-            <EyebrowLabel label="HOME SCREEN WIDGET" />
+          <Card style={styles.card} bordered>
+            <EyebrowLabel label="Home screen widget" />
             <Text style={styles.rowLabel}>Keep Blossom close</Text>
             <Text style={styles.rowDesc}>
               Add your streak and Blossom to your home screen. Blossom changes mood with your streak.
             </Text>
             <Button
-              title={widget.requesting ? 'Opening widget picker…' : widget.requested ? 'Widget requested' : 'Add widget'}
+              title={
+                widget.requesting ? 'Opening widget picker…' : widget.requested ? 'Widget requested' : 'Add widget'
+              }
               onPress={() => {
                 widget.add();
               }}
               variant="secondary"
-              color={colors.sage}
               disabled={widget.requesting}
               loading={widget.requesting}
-              style={{ marginTop: spacing.md }}
+              style={{ marginTop: 12 }}
               accessibilityLabel="Add the SWA streak widget to your Android home screen"
               accessibilityHint="Opens the Android widget picker."
             />
           </Card>
         ) : null}
 
-        <Card style={styles.card}>
-          <EyebrowLabel label="PRIVACY" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Privacy" />
           <View style={styles.row}>
             <View style={styles.rowInfo}>
               <Text style={styles.rowLabel}>App Lock</Text>
@@ -392,7 +408,7 @@ export default function SettingsScreen() {
               value={lockEnabled}
               disabled={savingPasscode}
               onValueChange={handleLockToggle}
-              trackColor={{ true: colors.sage, false: '#E0DAD0' }}
+              trackColor={{ true: colors.leaf, false: colors.paperSunken }}
               accessibilityLabel="App Lock"
               accessibilityHint="Require your four-digit passcode when reopening the app"
               accessibilityState={{ checked: lockEnabled, disabled: savingPasscode }}
@@ -400,8 +416,8 @@ export default function SettingsScreen() {
           </View>
         </Card>
 
-        <Card style={styles.card}>
-          <EyebrowLabel label="REMINDERS" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Reminders" />
           <Text style={styles.rowDesc}>
             A daily tap on the shoulder. You choose the times. Nothing is required when it arrives.
           </Text>
@@ -426,8 +442,8 @@ export default function SettingsScreen() {
           ) : null}
         </Card>
 
-        <Card style={styles.card}>
-          <EyebrowLabel label="DATA" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Your data" />
           <Text style={styles.rowDesc}>
             Export a JSON copy of locally stored journal entries, check-ins, progress, settings, your setup profile and
             in-progress drafts. The app-lock passcode is not exported. The file can be shared outside the app; exported
@@ -435,33 +451,32 @@ export default function SettingsScreen() {
             sync to Supabase when connected.
           </Text>
           <Button
-            title={exporting ? 'Exporting...' : 'Export All Data'}
+            title={exporting ? 'Exporting...' : 'Export all data'}
             onPress={handleExport}
-            color={colors.gold}
             disabled={exporting}
             loading={exporting}
-            style={{ marginTop: spacing.md }}
+            style={{ marginTop: 12 }}
           />
         </Card>
 
-        <Card style={styles.card}>
-          <EyebrowLabel label="DANGER ZONE" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Delete data" />
           <Text style={styles.rowDesc}>
             Permanently delete journal entries, check-ins, progress, settings and in-progress drafts stored by this app
             on this device. Exported files and setup details already synced online are not removed.
           </Text>
           <Button
-            title={deleting ? 'Deleting...' : 'Delete Local App Data'}
+            title={deleting ? 'Deleting...' : 'Delete local app data'}
             onPress={handleDelete}
-            color="#D4795F"
+            color={colors.error}
             disabled={deleting || confirmingDelete}
             loading={deleting}
-            style={{ marginTop: spacing.md }}
+            style={{ marginTop: 12 }}
           />
         </Card>
 
-        <Card style={styles.card}>
-          <EyebrowLabel label="ABOUT" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="About" />
           <Text style={styles.aboutTitle}>The Inward Journey</Text>
           <Text style={styles.aboutBody}>
             A self-awareness companion with a morning arrival, one small practice and an evening look-back. Your
@@ -481,7 +496,7 @@ export default function SettingsScreen() {
       >
         <View style={styles.widgetBackdrop}>
           <View style={styles.modalCard} accessibilityViewIsModal accessibilityLabel="Add the Blossom widget">
-            <EyebrowLabel label="NEW · HOME SCREEN WIDGET" />
+            <EyebrowLabel label="New · Home screen widget" />
             <Text style={styles.modalTitle}>Keep Blossom close</Text>
             <Text style={styles.modalBody}>
               Add the streak widget to your home screen to see your streak and Blossom's mood at a glance. You can
@@ -489,7 +504,7 @@ export default function SettingsScreen() {
             </Text>
             <View style={styles.modalButtons}>
               <Button title="Not now" variant="ghost" onPress={() => setWidgetPopupVisible(false)} />
-              <Button title="Add widget" color={colors.sage} onPress={addWidgetFromPopup} />
+              <Button title="Add widget" onPress={addWidgetFromPopup} />
             </View>
           </View>
         </View>
@@ -502,7 +517,7 @@ export default function SettingsScreen() {
           accessibilityLabel="Delete local app data confirmation"
         >
           <View style={styles.modalCard}>
-            <EyebrowLabel label="DELETE LOCAL DATA" />
+            <EyebrowLabel label="Delete local data" />
             <Text style={styles.modalTitle}>
               This permanently deletes journal entries, check-ins, progress, settings and drafts stored by this app on
               this device. It cannot be undone.
@@ -522,7 +537,7 @@ export default function SettingsScreen() {
               <Button title="Cancel" variant="ghost" disabled={deleting} onPress={() => setConfirmingDelete(false)} />
               <Button
                 title="Delete local data"
-                color="#D4795F"
+                color={colors.error}
                 disabled={deleting}
                 loading={deleting}
                 onPress={confirmDelete}
@@ -535,7 +550,7 @@ export default function SettingsScreen() {
       {passcodeMode && (
         <View style={styles.modalOverlay} accessibilityViewIsModal accessibilityLabel="App Lock passcode">
           <View style={styles.modalCard}>
-            <EyebrowLabel label={passcodeMode === 'create' ? 'SET APP LOCK' : 'ENTER PASSCODE'} />
+            <EyebrowLabel label={passcodeMode === 'create' ? 'Set App Lock' : 'Enter passcode'} />
             <Text style={styles.modalTitle}>
               {passcodeMode === 'create' ? 'Create a 4-digit passcode' : 'Enter your passcode to turn off App Lock'}
             </Text>
@@ -564,7 +579,7 @@ export default function SettingsScreen() {
 
             {passcodeMode === 'create' && (
               <>
-                <Text style={styles.label}>Confirm Passcode</Text>
+                <Text style={styles.label}>Confirm passcode</Text>
                 <WritingLineInput
                   value={passcodeConfirm}
                   onChangeText={(t) => {
@@ -602,8 +617,7 @@ export default function SettingsScreen() {
                 }}
               />
               <Button
-                title={savingPasscode ? 'Saving...' : passcodeMode === 'create' ? 'Set Passcode' : 'Confirm'}
-                color={colors.sage}
+                title={savingPasscode ? 'Saving...' : passcodeMode === 'create' ? 'Set passcode' : 'Confirm'}
                 disabled={savingPasscode}
                 loading={savingPasscode}
                 onPress={passcodeMode === 'create' ? submitCreatePasscode : submitVerifyPasscode}
@@ -641,7 +655,7 @@ function ReminderRow({
           value={slot.enabled}
           disabled={disabled}
           onValueChange={(enabled) => onChange({ ...slot, enabled })}
-          trackColor={{ true: colors.gold, false: '#E0DAD0' }}
+          trackColor={{ true: colors.gold, false: colors.paperSunken }}
           accessibilityLabel={`Enable ${title} reminders`}
           accessibilityState={{ checked: slot.enabled, disabled: Boolean(disabled) }}
         />
@@ -686,7 +700,7 @@ function TimeChip({
 }) {
   return (
     <View style={[styles.timeChip, disabled && styles.timeChipOff]}>
-      <TouchableOpacity
+      <PressableScale
         onPress={onDec}
         disabled={disabled}
         hitSlop={4}
@@ -695,15 +709,13 @@ function TimeChip({
         accessibilityLabel={`Decrease ${reminderLabel} ${hint}`}
         accessibilityHint={`Current ${hint} is ${label}`}
       >
-        <Text style={styles.timeBtnText} accessible={false}>
-          −
-        </Text>
-      </TouchableOpacity>
+        <Ionicons name="remove" size={18} color={colors.inkSoft} accessible={false} />
+      </PressableScale>
       <View>
         <Text style={styles.timeValue}>{label}</Text>
         <Text style={styles.timeHint}>{hint}</Text>
       </View>
-      <TouchableOpacity
+      <PressableScale
         onPress={onInc}
         disabled={disabled}
         hitSlop={4}
@@ -712,47 +724,57 @@ function TimeChip({
         accessibilityLabel={`Increase ${reminderLabel} ${hint}`}
         accessibilityHint={`Current ${hint} is ${label}`}
       >
-        <Text style={styles.timeBtnText} accessible={false}>
-          +
-        </Text>
-      </TouchableOpacity>
+        <Ionicons name="add" size={18} color={colors.inkSoft} accessible={false} />
+      </PressableScale>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.cream },
+  container: { flex: 1, backgroundColor: colors.paper },
   content: { padding: spacing.lg, paddingBottom: 100 },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+    marginBottom: 4,
+  },
   title: {
     fontFamily: 'Fraunces_600SemiBold',
-    fontSize: 28,
+    fontSize: 24,
+    lineHeight: 32,
     fontWeight: '600',
     color: colors.ink,
-    marginBottom: spacing.xs,
   },
-  subtitle: { fontFamily: 'Nunito_400Regular', fontSize: 14, color: colors.inkSoft, marginBottom: spacing.xl },
+  subtitle: {
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.inkSoft,
+    marginBottom: spacing.xl,
+  },
   card: { padding: spacing.lg, marginBottom: spacing.lg },
-  label: { fontFamily: 'Nunito_700Bold', fontSize: 12, fontWeight: '700', color: colors.ink, marginBottom: spacing.sm },
+  label: { fontFamily: 'Nunito_600SemiBold', fontSize: 13, lineHeight: 18, color: colors.ink, marginBottom: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  rowInfo: { flex: 1, marginRight: spacing.md },
-  rowLabel: { fontFamily: 'Nunito_700Bold', fontSize: 14, fontWeight: '700', color: colors.ink },
-  rowDesc: { fontFamily: 'Nunito_400Regular', fontSize: 13, color: colors.inkSoft, lineHeight: 19, marginTop: 4 },
+  rowGap: { height: 16 },
+  rowInfo: { flex: 1, marginRight: 12 },
+  rowLabel: { fontFamily: 'Nunito_600SemiBold', fontSize: 14, lineHeight: 20, color: colors.ink },
+  rowDesc: { fontFamily: 'Nunito_400Regular', fontSize: 13, lineHeight: 19, color: colors.inkSoft, marginTop: 4 },
   notice: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.leafInk,
-    lineHeight: 19,
-    marginBottom: spacing.md,
-  },
-  noticeError: { color: '#8A3B24' },
-  inlineError: {
     fontFamily: 'Nunito_600SemiBold',
     fontSize: 13,
-    fontWeight: '600',
-    color: '#8A3B24',
     lineHeight: 19,
-    marginTop: spacing.md,
+    color: colors.leafInk,
+    marginBottom: 12,
+  },
+  noticeError: { color: colors.error },
+  inlineError: {
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.error,
+    marginTop: 12,
   },
   reminderBlock: { marginTop: spacing.lg },
   timeRow: {
@@ -761,15 +783,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    marginTop: spacing.md,
+    marginTop: 12,
   },
-  timeColon: { fontFamily: 'Fraunces_600SemiBold', fontSize: 24, color: colors.ink, marginBottom: 12 },
+  timeColon: { fontFamily: 'Fraunces_600SemiBold', fontSize: 24, lineHeight: 32, color: colors.ink, marginBottom: 12 },
   timeChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    backgroundColor: '#F4EFE6',
-    borderRadius: 16,
+    backgroundColor: colors.surfaceTint,
+    borderRadius: radius.sm,
     paddingHorizontal: 4,
     paddingVertical: 4,
   },
@@ -778,36 +800,43 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  timeBtnText: { fontFamily: 'Nunito_700Bold', fontSize: 20, fontWeight: '700', color: colors.ink },
   timeValue: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 20,
+    lineHeight: 27,
     fontWeight: '600',
     color: colors.ink,
     textAlign: 'center',
     minWidth: 30,
+    fontVariant: ['tabular-nums'],
   },
-
-  timeHint: { fontFamily: 'Nunito_400Regular', fontSize: 10, color: colors.inkSoft, textAlign: 'center' },
+  timeHint: {
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 11,
+    lineHeight: 15,
+    color: colors.inkMuted,
+    textAlign: 'center',
+  },
   aboutTitle: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 18,
+    lineHeight: 25,
     fontWeight: '600',
     color: colors.ink,
-    marginBottom: spacing.sm,
+    marginBottom: 8,
   },
   aboutBody: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
-    color: colors.inkSoft,
     lineHeight: 19,
-    marginBottom: spacing.sm,
+    color: colors.inkSoft,
+    marginBottom: 8,
   },
-  version: { fontFamily: 'Nunito_400Regular', fontSize: 11, color: colors.ghost, marginTop: spacing.md },
+  version: { fontFamily: 'Nunito_400Regular', fontSize: 12, lineHeight: 17, color: colors.inkMuted, marginTop: 12 },
   modalOverlay: {
     position: 'absolute',
     top: 0,
@@ -829,37 +858,36 @@ const styles = StyleSheet.create({
   },
   modalCard: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
     padding: spacing.lg,
   },
   modalTitle: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 15,
-    fontWeight: '700',
-    color: colors.ink,
     lineHeight: 22,
-    marginBottom: spacing.sm,
-    marginTop: spacing.xs,
+    color: colors.ink,
+    marginBottom: 8,
+    marginTop: 4,
   },
   modalBody: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
-    color: colors.inkSoft,
     lineHeight: 19,
-    marginBottom: spacing.md,
+    color: colors.inkSoft,
+    marginBottom: 12,
   },
   modalError: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 13,
-    fontWeight: '600',
-    color: '#8A3B24',
-    marginTop: spacing.sm,
+    lineHeight: 19,
+    color: colors.error,
+    marginTop: 8,
   },
   modalButtons: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    gap: spacing.sm,
+    gap: 8,
     marginTop: spacing.lg,
   },
 });

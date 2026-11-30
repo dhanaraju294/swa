@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { Alert, ToastAndroid } from 'react-native';
 
-import type { Streak } from '../native/InwardEngine';
 import { hasAndroidStreakWidget, requestStreakWidget } from './streakWidget';
+import type { Streak } from '../native/InwardEngine';
 
 /** Asks the launcher to pin the Blossom streak widget; shared by the Profile card and the first-run popup. */
 export function useAddStreakWidget(streak: Streak | null | undefined) {

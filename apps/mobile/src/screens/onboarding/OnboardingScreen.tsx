@@ -1,16 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ActivityIndicator,
-  ScrollView,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../../design-system/Button';
@@ -19,8 +10,10 @@ import { EyebrowLabel } from '../../design-system/EyebrowLabel';
 import { MoodFacePicker } from '../../design-system/MoodFacePicker';
 import { PetalMark } from '../../design-system/PetalMark';
 import { PillSlider } from '../../design-system/PillSlider';
+import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
-import { colors, spacing, radius, shadow } from '../../design-system/tokens';
+import { SpringBar, StaggerInView } from '../../design-system/motion';
+import { colors, spacing, radius } from '../../design-system/tokens';
 import { useSaveCheckin } from '../../hooks/useCheckins';
 import { useProfile } from '../../hooks/useProfile';
 import { setSecureFlag } from '../../native/secureFlag';
@@ -221,7 +214,7 @@ export default function OnboardingScreen() {
         ) : (
           <>
             <View style={styles.topBar}>
-              <TouchableOpacity
+              <PressableScale
                 onPress={goBack}
                 disabled={savingStep || finishing}
                 hitSlop={12}
@@ -230,46 +223,48 @@ export default function OnboardingScreen() {
                 accessibilityLabel="Back"
               >
                 <Ionicons name="chevron-back" size={22} color={colors.ink} accessible={false} />
-              </TouchableOpacity>
+              </PressableScale>
               <View
                 style={styles.barTrack}
                 accessibilityRole="progressbar"
                 accessibilityLabel="Setup progress"
                 accessibilityValue={{ min: 0, max: 7, now: step }}
               >
-                <View style={[styles.barFill, { width: `${Math.round((step / 7) * 100)}%` }]} />
+                <SpringBar progress={step / 7} color={colors.leaf} trackColor={colors.paperSunken} />
               </View>
               <Text style={styles.stepLabel}>Step {step} of 7</Text>
             </View>
 
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-              {step < 7 ? (
-                <>
-                  <Text style={styles.title}>{STEP_META[step].title}</Text>
-                  <Text style={styles.body}>{STEP_META[step].body}</Text>
-                </>
-              ) : null}
+              <StaggerInView key={step} index={0} y={10}>
+                {step < 7 ? (
+                  <>
+                    <Text style={styles.title}>{STEP_META[step].title}</Text>
+                    <Text style={styles.body}>{STEP_META[step].body}</Text>
+                  </>
+                ) : null}
 
-              {step === 1 && <AboutStep draft={draft} patch={patch} />}
-              {step === 2 && (
-                <ChipGrid
-                  items={GOALS}
-                  selected={draft.goals}
-                  onToggle={(id) => patch({ goals: toggleIn(draft.goals, id) })}
-                />
-              )}
-              {step === 3 && (
-                <ChipGrid
-                  items={CHALLENGES}
-                  selected={draft.challenges}
-                  onToggle={(id) => patch({ challenges: toggleIn(draft.challenges, id) })}
-                  twoCol
-                />
-              )}
-              {step === 4 && <PrefsStep draft={draft} patch={patch} />}
-              {step === 5 && <TimesStep draft={draft} patch={patch} />}
-              {step === 6 && <CheckinStep draft={draft} patch={patch} />}
-              {step === 7 && <BeginStep />}
+                {step === 1 && <AboutStep draft={draft} patch={patch} />}
+                {step === 2 && (
+                  <ChipGrid
+                    items={GOALS}
+                    selected={draft.goals}
+                    onToggle={(id) => patch({ goals: toggleIn(draft.goals, id) })}
+                  />
+                )}
+                {step === 3 && (
+                  <ChipGrid
+                    items={CHALLENGES}
+                    selected={draft.challenges}
+                    onToggle={(id) => patch({ challenges: toggleIn(draft.challenges, id) })}
+                    twoCol
+                  />
+                )}
+                {step === 4 && <PrefsStep draft={draft} patch={patch} />}
+                {step === 5 && <TimesStep draft={draft} patch={patch} />}
+                {step === 6 && <CheckinStep draft={draft} patch={patch} />}
+                {step === 7 && <BeginStep />}
+              </StaggerInView>
             </ScrollView>
 
             <View style={styles.footer}>
@@ -279,18 +274,11 @@ export default function OnboardingScreen() {
                 </Text>
               ) : null}
               {step < 7 ? (
-                <Button
-                  title="Continue"
-                  onPress={goNext}
-                  color={colors.gold}
-                  disabled={!canContinue || savingStep}
-                  loading={savingStep}
-                />
+                <Button title="Continue" onPress={goNext} disabled={!canContinue || savingStep} loading={savingStep} />
               ) : (
                 <Button
-                  title={finishing ? 'Opening…' : "Let's begin →"}
+                  title={finishing ? 'Opening…' : "Let's begin"}
                   onPress={finish}
-                  color={colors.gold}
                   disabled={finishing || savingStep}
                   loading={finishing}
                 />
@@ -312,9 +300,9 @@ function Welcome({ onContinue, busy }: { onContinue: () => void; busy: boolean }
       <Text style={styles.brand}>SWA</Text>
       <Text style={styles.welcomeLine}>Understand yourself{'\n'}one step at a time</Text>
       <View style={{ flex: 1 }} />
-      <Button title="Continue" onPress={onContinue} color={colors.gold} disabled={busy} loading={busy} />
+      <Button title="Continue" onPress={onContinue} disabled={busy} loading={busy} />
       <View style={styles.privacy}>
-        <Ionicons name="shield-checkmark" size={16} color={colors.leaf} />
+        <Ionicons name="shield-checkmark-outline" size={16} color={colors.leafInk} />
         <Text style={styles.privacyText}>
           Your journal and check-ins stay on this device. Your setup details, including your email, are saved locally
           and sync online when a connection is available.
@@ -341,7 +329,7 @@ function AboutStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
 
   return (
     <View>
-      <EyebrowLabel label="I AM A" />
+      <EyebrowLabel label="I am a" />
       {ROLES.map((r) => (
         <ChoiceRow
           key={r.id}
@@ -360,7 +348,7 @@ function AboutStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
       {draft.role === 'college_student' ? (
         <>
           <View style={{ height: spacing.lg }} />
-          <EyebrowLabel label="YEAR OF STUDY" />
+          <EyebrowLabel label="Year of study" />
           <View style={styles.wrapRow}>
             {YEARS.map((y) => (
               <Pill
@@ -375,14 +363,14 @@ function AboutStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
       ) : null}
 
       <View style={{ height: spacing.lg }} />
-      <EyebrowLabel label={draft.role === 'working_professional' ? 'FIELD OF WORK' : 'FIELD OF STUDY'} />
+      <EyebrowLabel label={draft.role === 'working_professional' ? 'Field of work' : 'Field of study'} />
       {FIELDS.map((f) => (
         <ChoiceRow key={f} label={f} selected={draft.fieldOfStudy === f} onPress={() => patch({ fieldOfStudy: f })} />
       ))}
 
       <View style={{ height: spacing.lg }} />
-      <EyebrowLabel label="YOUR NAME" />
-      <Card style={styles.padCard}>
+      <EyebrowLabel label="Your name" />
+      <Card style={styles.padCard} bordered>
         <WritingLineInput
           value={draft.displayName ?? ''}
           onChangeText={(t) => patch({ displayName: t })}
@@ -404,8 +392,8 @@ function AboutStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
       </Card>
 
       <View style={{ height: spacing.lg }} />
-      <EyebrowLabel label="YOUR EMAIL (REQUIRED)" />
-      <Card style={styles.padCard}>
+      <EyebrowLabel label="Your email (required)" />
+      <Card style={styles.padCard} bordered>
         <WritingLineInput
           value={draft.email ?? ''}
           onChangeText={(t) => patch({ email: t })}
@@ -425,9 +413,7 @@ function AboutStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
         ) : emailAccepted ? (
           <Text style={styles.emailOk}>This is stored with your online setup profile.</Text>
         ) : (
-          <Text style={styles.emailNote}>
-            Required. This is stored with your setup profile and syncs online.
-          </Text>
+          <Text style={styles.emailNote}>Required. This is stored with your setup profile and syncs online.</Text>
         )}
       </Card>
     </View>
@@ -437,7 +423,7 @@ function AboutStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
 function PrefsStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partial<OnboardingDraft>) => void }) {
   return (
     <View>
-      <EyebrowLabel label="PREFERRED EXPERIENCE LENGTH" />
+      <EyebrowLabel label="Preferred experience length" />
       {LENGTHS.map((x) => (
         <ChoiceRow
           key={x.id}
@@ -448,7 +434,7 @@ function PrefsStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
         />
       ))}
       <View style={{ height: spacing.lg }} />
-      <EyebrowLabel label="HOW OFTEN WOULD YOU LIKE TO REFLECT?" />
+      <EyebrowLabel label="How often would you like to reflect?" />
       {FREQUENCIES.map((x) => (
         <ChoiceRow
           key={x.id}
@@ -468,10 +454,10 @@ function TimesStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
       <Text style={styles.timeNote}>
         These are saved as preferences only. Both reminders stay off until you enable them in Settings.
       </Text>
-      <Card style={styles.timeCard}>
+      <Card style={styles.timeCard} bordered>
         <View style={styles.timeHead}>
-          <View style={[styles.timeIcon, { backgroundColor: '#FBF1DE' }]}>
-            <Ionicons name="sunny" size={16} color="#C99A2C" />
+          <View style={[styles.timeIcon, { backgroundColor: colors.goldSoft }]}>
+            <Ionicons name="sunny" size={16} color={colors.goldInk} />
           </View>
           <Text style={styles.timeTitle}>Morning check-in</Text>
         </View>
@@ -484,10 +470,10 @@ function TimesStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
           />
         ))}
       </Card>
-      <Card style={styles.timeCard}>
+      <Card style={styles.timeCard} bordered>
         <View style={styles.timeHead}>
-          <View style={[styles.timeIcon, { backgroundColor: '#F3EEF9' }]}>
-            <Ionicons name="moon" size={16} color="#8D7FAE" />
+          <View style={[styles.timeIcon, { backgroundColor: colors.duskSoft }]}>
+            <Ionicons name="moon" size={16} color={colors.dusk} />
           </View>
           <Text style={styles.timeTitle}>Evening check-in</Text>
         </View>
@@ -507,8 +493,8 @@ function TimesStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partia
 function CheckinStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Partial<OnboardingDraft>) => void }) {
   return (
     <View>
-      <EyebrowLabel label="HOW ARE YOU FEELING TODAY?" />
-      <Card style={styles.padCard}>
+      <EyebrowLabel label="How are you feeling today?" />
+      <Card style={styles.padCard} bordered>
         <Text style={styles.fieldLabel}>Mood</Text>
         <MoodFacePicker
           value={draft.firstMood}
@@ -516,7 +502,7 @@ function CheckinStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Part
           labels={MOOD_LABELS}
         />
       </Card>
-      <Card style={styles.padCard}>
+      <Card style={styles.padCard} bordered>
         <View style={styles.sliderLabels}>
           <Text style={styles.fieldLabel}>Energy</Text>
           <Text style={styles.sliderEnds}>Low → high · {draft.firstEnergy}/100</Text>
@@ -528,7 +514,7 @@ function CheckinStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Part
           accessibilityLabel="Energy, from low to high"
         />
       </Card>
-      <Card style={styles.padCard}>
+      <Card style={styles.padCard} bordered>
         <View style={styles.sliderLabels}>
           <Text style={styles.fieldLabel}>Stress</Text>
           <Text style={styles.sliderEnds}>Low → high · {draft.firstStress}/100</Text>
@@ -536,18 +522,18 @@ function CheckinStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Part
         <PillSlider
           value={draft.firstStress}
           onChange={(value) => patch({ firstStress: value })}
-          color={colors.peach}
+          color={colors.clay}
           accessibilityLabel="Stress, from low to high"
         />
       </Card>
-      <Card style={styles.padCard}>
+      <Card style={styles.padCard} bordered>
         <Text style={styles.fieldLabel}>Sleep</Text>
         <Text style={styles.inputHelper}>About how many hours did you sleep?</Text>
         <View style={styles.sleepRow} accessibilityRole="radiogroup" accessibilityLabel="Hours of sleep">
           {[0, 1, 2, 3, 4, 5].map((value) => {
             const selected = draft.firstSleep === value;
             return (
-              <TouchableOpacity
+              <PressableScale
                 key={value}
                 onPress={() => patch({ firstSleep: value })}
                 style={[styles.sleepPill, selected && styles.sleepPillActive]}
@@ -556,12 +542,12 @@ function CheckinStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Part
                 accessibilityState={{ checked: selected, selected }}
               >
                 <Text style={[styles.sleepPillText, selected && styles.sleepPillTextActive]}>{value + 3}h</Text>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
       </Card>
-      <Card style={styles.padCard}>
+      <Card style={styles.padCard} bordered>
         <View style={styles.sliderLabels}>
           <Text style={styles.fieldLabel}>Confidence</Text>
           <Text style={styles.sliderEnds}>Low → high · {draft.firstConfidence}/100</Text>
@@ -569,11 +555,11 @@ function CheckinStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Part
         <PillSlider
           value={draft.firstConfidence}
           onChange={(value) => patch({ firstConfidence: value })}
-          color={colors.sage}
+          color={colors.leaf}
           accessibilityLabel="Confidence, from low to high"
         />
       </Card>
-      <Card style={styles.padCard}>
+      <Card style={styles.padCard} bordered>
         <Text style={styles.fieldLabel}>What's one thing you want today to go better?</Text>
         <WritingLineInput
           value={draft.firstIntention}
@@ -594,19 +580,19 @@ function BeginStep() {
       <Text style={styles.beginTitle}>Your SWA journey{'\n'}begins now</Text>
       <Text style={styles.body}>We're here to support you, every step of the way.</Text>
       <View style={styles.beginList}>
-        <BeginRow icon="heart" text="Daily check-ins — understand your mind" />
-        <BeginRow icon="sparkles" text="Personalized insights — just for you" />
+        <BeginRow icon="heart-outline" text="Daily check-ins — understand your mind" />
+        <BeginRow icon="eye-outline" text="Personal insights — grounded in what you log" />
         <BeginRow icon="trending-up" text="Growth over time — reflect, learn, grow" />
       </View>
     </View>
   );
 }
 
-function BeginRow({ icon, text }: { icon: 'heart' | 'sparkles' | 'trending-up'; text: string }) {
+function BeginRow({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
   return (
     <View style={styles.beginRow}>
       <View style={styles.beginIcon}>
-        <Ionicons name={icon} size={16} color={colors.leaf} />
+        <Ionicons name={icon} size={16} color={colors.leafInk} />
       </View>
       <Text style={styles.beginText}>{text}</Text>
     </View>
@@ -630,20 +616,19 @@ function ChipGrid({
         {items.map((item) => {
           const on = selected.includes(item.id);
           return (
-            <TouchableOpacity
+            <PressableScale
               key={item.id}
               onPress={() => onToggle(item.id)}
               style={[styles.gridCell, on && styles.choiceOn]}
-              activeOpacity={0.85}
               accessibilityRole="checkbox"
               accessibilityLabel={item.label}
               accessibilityState={{ checked: on, selected: on }}
             >
               <Text style={[styles.choiceLabel, on && styles.choiceLabelOn]}>{item.label}</Text>
               <View style={[styles.check, on && styles.checkOn]}>
-                {on ? <Ionicons name="checkmark" size={12} color="#fff" /> : null}
+                {on ? <Ionicons name="checkmark" size={12} color="#FFFFFF" /> : null}
               </View>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>
@@ -678,10 +663,9 @@ function ChoiceRow({
   selectionMode?: 'single' | 'multiple';
 }) {
   return (
-    <TouchableOpacity
+    <PressableScale
       onPress={onPress}
       style={[styles.choice, selected && styles.choiceOn]}
-      activeOpacity={0.85}
       accessibilityRole={selectionMode === 'multiple' ? 'checkbox' : 'radio'}
       accessibilityLabel={label}
       accessibilityHint={selectionMode === 'multiple' ? 'Select or clear this option' : 'Select this option'}
@@ -692,30 +676,29 @@ function ChoiceRow({
         {sub ? <Text style={styles.choiceSub}>{sub}</Text> : null}
       </View>
       <View style={[styles.check, selected && styles.checkOn]}>
-        {selected ? <Ionicons name="checkmark" size={12} color="#fff" /> : null}
+        {selected ? <Ionicons name="checkmark" size={12} color="#FFFFFF" /> : null}
       </View>
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
 function Pill({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <TouchableOpacity
+    <PressableScale
       onPress={onPress}
       style={[styles.pill, selected && styles.choiceOn]}
-      activeOpacity={0.85}
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected, selected }}
     >
       <Text style={[styles.pillText, selected && styles.choiceLabelOn]}>{label}</Text>
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.cream },
-  hydrating: { alignItems: 'center', justifyContent: 'center', gap: spacing.sm },
+  safe: { flex: 1, backgroundColor: colors.paper },
+  hydrating: { alignItems: 'center', justifyContent: 'center', gap: 8 },
   welcome: {
     flex: 1,
     paddingHorizontal: spacing.xxl,
@@ -728,25 +711,26 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   brand: {
-    fontFamily: 'Fraunces_700Bold',
+    fontFamily: 'Fraunces_600SemiBold',
     fontSize: 42,
-    fontWeight: '700',
+    lineHeight: 50,
+    fontWeight: '600',
     color: colors.ink,
     textAlign: 'center',
-    letterSpacing: 4,
+    letterSpacing: 1,
   },
   welcomeLine: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 22,
+    lineHeight: 30,
     fontWeight: '600',
     color: colors.inkSoft,
     textAlign: 'center',
-    marginTop: spacing.md,
-    lineHeight: 30,
+    marginTop: 12,
   },
   privacy: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    gap: 8,
     marginTop: spacing.lg,
     alignItems: 'flex-start',
   },
@@ -754,44 +738,35 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    color: colors.inkSoft,
     lineHeight: 17,
+    color: colors.inkSoft,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: 8,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
+    paddingTop: 8,
+    paddingBottom: 8,
   },
   backBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.white,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
   barTrack: {
     flex: 1,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#EDE8DD',
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: 6,
-    backgroundColor: colors.gold,
-    borderRadius: 3,
   },
   stepLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 11,
-    fontWeight: '800',
+    lineHeight: 16,
     color: colors.inkSoft,
-    width: 72,
+    width: 76,
     textAlign: 'right',
+    fontVariant: ['tabular-nums'],
   },
   scroll: {
     paddingHorizontal: spacing.lg,
@@ -800,70 +775,70 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 26,
+    lineHeight: 34,
     fontWeight: '600',
     color: colors.ink,
-    lineHeight: 32,
-    marginTop: spacing.sm,
+    marginTop: 8,
   },
   body: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 14,
-    color: colors.inkSoft,
     lineHeight: 21,
-    marginTop: 6,
+    color: colors.inkSoft,
+    marginTop: 8,
     marginBottom: spacing.lg,
   },
   footer: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
+    paddingBottom: 12,
+    paddingTop: 8,
   },
   formError: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 13,
-    fontWeight: '700',
-    color: '#8A3B24',
     lineHeight: 18,
-    marginBottom: spacing.sm,
+    color: colors.error,
+    marginBottom: 8,
   },
   choice: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: colors.white,
+    gap: 12,
+    backgroundColor: colors.surface,
     borderRadius: radius.sm,
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 16,
-    marginBottom: 10,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    ...shadow.soft,
+    marginBottom: 8,
+    borderWidth: 1,
+    borderColor: colors.hairline,
   },
   choiceOn: {
-    borderColor: colors.ink,
-    backgroundColor: '#FFF',
+    borderColor: colors.leaf,
+    backgroundColor: colors.leafSoft,
   },
   choiceLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 15,
-    fontWeight: '700',
+    lineHeight: 21,
     color: colors.ink,
   },
   choiceLabelOn: {
-    color: colors.ink,
+    color: colors.leafInk,
+    fontFamily: 'Nunito_600SemiBold',
   },
   choiceSub: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 12,
+    lineHeight: 17,
     color: colors.inkSoft,
-    marginTop: 2,
+    marginTop: 4,
   },
   check: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    borderWidth: 2,
-    borderColor: '#D8CFC0',
+    borderWidth: 1.5,
+    borderColor: colors.writingLine,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -877,125 +852,128 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   pill: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     borderRadius: 999,
-    backgroundColor: colors.white,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    ...shadow.soft,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
   },
   pillText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 13,
-    fontWeight: '800',
+    lineHeight: 18,
     color: colors.ink,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: 8,
   },
   gridCell: {
     width: '48%',
     flexGrow: 1,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.sm,
-    padding: 14,
-    borderWidth: 2,
-    borderColor: 'transparent',
+    padding: 16,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     minHeight: 88,
     justifyContent: 'space-between',
-    ...shadow.soft,
   },
   timeNote: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 14,
-    color: colors.inkSoft,
     lineHeight: 20,
-    marginBottom: spacing.md,
+    color: colors.inkSoft,
+    marginBottom: 12,
   },
   timeCard: {
     padding: spacing.lg,
-    marginBottom: spacing.md,
+    marginBottom: 12,
   },
   timeHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.md,
+    gap: 8,
+    marginBottom: 12,
   },
   timeIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   timeTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 15,
-    fontWeight: '800',
+    lineHeight: 21,
     color: colors.ink,
   },
   padCard: {
     padding: spacing.lg,
-    marginBottom: spacing.md,
+    marginBottom: 12,
   },
   emailHint: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    color: '#8A3B24',
-    marginTop: spacing.sm,
+    lineHeight: 17,
+    color: colors.error,
+    marginTop: 8,
   },
   emailOk: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 12,
+    lineHeight: 17,
     color: colors.leafInk,
-    marginTop: spacing.sm,
+    marginTop: 8,
   },
   emailNote: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    color: colors.ghost,
-    marginTop: spacing.sm,
+    lineHeight: 17,
+    color: colors.inkMuted,
+    marginTop: 8,
   },
   fieldLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 13,
-    fontWeight: '800',
+    lineHeight: 18,
     color: colors.ink,
-    marginBottom: spacing.sm,
+    marginBottom: 8,
   },
   inputHelper: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
+    lineHeight: 18,
     color: colors.inkSoft,
-    marginBottom: spacing.sm,
+    marginBottom: 8,
   },
   sleepRow: {
     flexDirection: 'row',
-    gap: spacing.xs,
+    gap: 4,
   },
   sleepPill: {
     flex: 1,
     minHeight: 44,
     borderRadius: radius.sm,
-    borderWidth: 1.5,
-    borderColor: '#D8CFC0',
-    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sleepPillActive: {
-    borderColor: '#6C5B8A',
-    backgroundColor: '#F3EEF9',
+    borderColor: colors.dusk,
+    backgroundColor: colors.duskSoft,
   },
   sleepPillText: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 12,
-    fontWeight: '700',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
   },
   sleepPillTextActive: {
     color: colors.ink,
@@ -1006,10 +984,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sliderEnds: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 11,
+    lineHeight: 15,
     color: colors.inkSoft,
-    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
   },
   begin: {
     alignItems: 'center',
@@ -1018,40 +997,40 @@ const styles = StyleSheet.create({
   beginTitle: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 28,
+    lineHeight: 36,
     fontWeight: '600',
     color: colors.ink,
     textAlign: 'center',
     marginTop: spacing.lg,
-    lineHeight: 34,
   },
   beginList: {
     alignSelf: 'stretch',
     marginTop: spacing.lg,
-    gap: spacing.md,
+    gap: 8,
   },
   beginRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    backgroundColor: colors.white,
+    gap: 12,
+    backgroundColor: colors.surface,
     borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     padding: spacing.lg,
-    ...shadow.soft,
   },
   beginIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: colors.leafSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   beginText: {
     flex: 1,
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 13.5,
-    fontWeight: '700',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.ink,
-    lineHeight: 19,
   },
 });

@@ -131,7 +131,8 @@ export function useDailyCatalog() {
     [reflections, total, statusByDay, today],
   );
   const reflectionFlow = useMemo(
-    () => currentFlowDay('reflection', total, statusByDay, flowCompletionDates(reflections, total, 'reflection'), today),
+    () =>
+      currentFlowDay('reflection', total, statusByDay, flowCompletionDates(reflections, total, 'reflection'), today),
     [reflections, total, statusByDay, today],
   );
   const exerciseDay = exerciseFlow.day;

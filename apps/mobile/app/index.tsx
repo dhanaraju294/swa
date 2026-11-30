@@ -2,7 +2,7 @@ import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { colors, spacing } from '../src/design-system/tokens';
+import { colors } from '../src/design-system/tokens';
 import { getSecureFlag } from '../src/native/secureFlag';
 import { ONBOARDING_FLAG_KEY, readOnboardingRecord } from '../src/onboarding/store';
 import { flushPendingOnboarding } from '../src/onboarding/sync';
@@ -48,14 +48,15 @@ export default function Index() {
 const styles = StyleSheet.create({
   loading: {
     flex: 1,
-    gap: spacing.md,
+    gap: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.cream,
+    backgroundColor: colors.paper,
   },
   loadingText: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 14,
+    lineHeight: 20,
     color: colors.inkSoft,
   },
 });
