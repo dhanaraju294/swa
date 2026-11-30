@@ -1,7 +1,8 @@
+import * as Haptics from 'expo-haptics';
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, ViewStyle } from 'react-native';
+import { Pressable, Text, StyleSheet, ActivityIndicator, ViewStyle } from 'react-native';
 
-import { colors, radius } from './tokens';
+import { colors, radius, type } from './tokens';
 
 type Props = {
   title: string;
@@ -41,7 +42,7 @@ function darken(hex: string, amount: number): string {
 function accessibleOutline(color: string): string {
   let outline = color;
   let amount = 0;
-  while (contrastRatio(outline, colors.white) < 3 && amount < 0.7) {
+  while (contrastRatio(outline, colors.surface) < 3 && amount < 0.7) {
     amount += 0.08;
     outline = darken(color, amount);
   }
@@ -49,14 +50,14 @@ function accessibleOutline(color: string): string {
 }
 
 function foregroundFor(color: string): string {
-  return contrastRatio(colors.ink, color) >= contrastRatio(colors.white, color) ? colors.ink : colors.white;
+  return contrastRatio(colors.ink, color) >= contrastRatio(colors.surface, color) ? colors.ink : colors.surface;
 }
 
 export function Button({
   title,
   onPress,
   variant = 'primary',
-  color = colors.gold,
+  color = colors.leaf,
   disabled = false,
   loading = false,
   style,
@@ -68,17 +69,31 @@ export function Button({
     variant === 'primary'
       ? { backgroundColor: color }
       : variant === 'secondary'
-        ? { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: accessibleOutline(color) }
+        ? { backgroundColor: 'transparent', borderWidth: 1, borderColor: accessibleOutline(color) }
         : { backgroundColor: 'transparent' };
 
-  const textColor = variant === 'primary' ? primaryText : colors.ink;
+  const textColor =
+    variant === 'primary' ? primaryText : variant === 'secondary' ? accessibleOutline(color) : colors.leafInk;
+
+  const handlePress = () => {
+    if (disabled || loading) return;
+    if (variant === 'primary') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    }
+    onPress();
+  };
 
   return (
-    <TouchableOpacity
-      style={[styles.btn, bgStyle, disabled && styles.disabled, style]}
-      onPress={onPress}
+    <Pressable
+      onPress={handlePress}
       disabled={disabled || loading}
-      activeOpacity={0.75}
+      style={({ pressed }) => [
+        styles.btn,
+        bgStyle,
+        disabled && styles.disabled,
+        pressed && !disabled && !loading && styles.pressed,
+        style,
+      ]}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel || title}
       accessibilityHint={accessibilityHint}
@@ -89,7 +104,7 @@ export function Button({
       ) : (
         <Text style={[styles.text, { color: textColor }]}>{title}</Text>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -97,17 +112,21 @@ const styles = StyleSheet.create({
   btn: {
     paddingVertical: 14,
     paddingHorizontal: 24,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 48,
   },
   text: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 15,
-    fontWeight: '700',
+    lineHeight: 21,
   },
   disabled: {
-    opacity: 0.58,
+    opacity: 0.5,
+  },
+  pressed: {
+    opacity: 0.9,
+    transform: [{ scale: 0.98 }],
   },
 });

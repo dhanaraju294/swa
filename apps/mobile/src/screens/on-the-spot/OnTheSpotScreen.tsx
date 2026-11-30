@@ -67,7 +67,7 @@ export default function OnTheSpotScreen() {
         >
           <Ionicons name="arrow-back" size={20} color={colors.ink} accessible={false} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Check-In</Text>
+        <Text style={styles.headerTitle}>Check-in</Text>
         <View style={styles.headerBack} />
       </View>
 
@@ -80,7 +80,7 @@ export default function OnTheSpotScreen() {
           <Text style={styles.title}>How are you feeling right now?</Text>
           <Text style={styles.subtitle}>A quick check-in. There is no right or wrong answer.</Text>
 
-          <Card style={styles.card}>
+          <Card style={styles.card} bordered>
             <Text style={styles.fieldLabel}>Mood</Text>
             <MoodFacePicker
               value={checkinDraft.mood}
@@ -89,7 +89,7 @@ export default function OnTheSpotScreen() {
             />
           </Card>
 
-          <Card style={styles.card}>
+          <Card style={styles.card} bordered>
             <SliderHeading label="Energy" value={checkinDraft.energy} ends="Low to high" />
             <PillSlider
               value={checkinDraft.energy}
@@ -99,34 +99,29 @@ export default function OnTheSpotScreen() {
             />
           </Card>
 
-          <Card style={styles.card}>
+          <Card style={styles.card} bordered>
             <SliderHeading label="Stress" value={checkinDraft.stress} ends="Low to high" />
             <PillSlider
               value={checkinDraft.stress}
               onChange={(value) => updateDraft({ stress: value })}
-              color={colors.peach}
+              color={colors.clay}
               accessibilityLabel="Stress, from low to high"
             />
           </Card>
 
-          <Card style={styles.card}>
+          <Card style={styles.card} bordered>
             <SliderHeading label="Confidence" value={checkinDraft.confidence} ends="Low to high" />
             <Text style={styles.helper}>How capable do you feel of handling what is in front of you?</Text>
             <PillSlider
               value={checkinDraft.confidence}
               onChange={(value) => updateDraft({ confidence: value })}
-              color={colors.sage}
+              color={colors.leaf}
               accessibilityLabel="Confidence, from low to high"
             />
           </Card>
 
-          <Card style={styles.card}>
-            <View style={styles.fieldRow}>
-              <View style={[styles.fieldIcon, { backgroundColor: '#F3EEF9' }]}>
-                <Ionicons name="moon" size={16} color="#6C5B8A" accessible={false} />
-              </View>
-              <Text style={styles.fieldLabel}>Sleep</Text>
-            </View>
+          <Card style={styles.card} bordered>
+            <SliderHeading label="Sleep" value={checkinDraft.sleep} ends={`About ${checkinDraft.sleep + 3} hours`} />
             <Text style={styles.helper}>About how many hours did you sleep?</Text>
             <View style={styles.sleepRow} accessibilityRole="radiogroup" accessibilityLabel="Hours of sleep">
               {SLEEP_VALUES.map((value) => {
@@ -141,16 +136,18 @@ export default function OnTheSpotScreen() {
                     accessibilityLabel={`${value + 3} hours`}
                     accessibilityState={{ checked: selected, selected }}
                   >
-                    <Text style={styles.sleepPillText}>{value + 3}h</Text>
+                    <Text style={[styles.sleepPillText, selected && styles.sleepPillTextActive]}>{value + 3}h</Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
           </Card>
 
-          <Card style={styles.card}>
-            <Text style={styles.fieldLabel}>One word for right now</Text>
-            <Text style={styles.optional}>Optional</Text>
+          <Card style={styles.card} bordered>
+            <View style={styles.oneWordHead}>
+              <Text style={styles.fieldLabel}>One word for right now</Text>
+              <Text style={styles.optional}>Optional</Text>
+            </View>
             <WritingLineInput
               value={checkinDraft.oneWord}
               onChangeText={(value) => updateDraft({ oneWord: value })}
@@ -174,7 +171,6 @@ export default function OnTheSpotScreen() {
           <Button
             title="Save check-in"
             onPress={handleSave}
-            color={colors.leaf}
             disabled={saving}
             loading={saving}
             style={styles.saveButton}
@@ -190,23 +186,21 @@ function SliderHeading({ label, value, ends }: { label: string; value: number; e
   return (
     <View style={styles.sliderHeading}>
       <Text style={styles.fieldLabel}>{label}</Text>
-      <Text style={styles.sliderValue}>
-        {ends} · {Math.round(value)}/100
-      </Text>
+      <Text style={styles.sliderValue}>{ends}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.cream },
+  safe: { flex: 1, backgroundColor: colors.paper },
   keyboardArea: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.xs,
+    paddingTop: 4,
+    paddingBottom: 4,
   },
   headerBack: {
     width: 44,
@@ -218,6 +212,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 20,
+    lineHeight: 28,
     fontWeight: '600',
     color: colors.ink,
   },
@@ -228,100 +223,98 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 25,
+    lineHeight: 33,
     fontWeight: '600',
     color: colors.ink,
-    lineHeight: 33,
-    marginTop: spacing.md,
+    marginTop: 12,
   },
   subtitle: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 14,
+    lineHeight: 20,
     color: colors.inkSoft,
     marginTop: 4,
     marginBottom: spacing.lg,
-    lineHeight: 20,
   },
   card: {
     padding: spacing.lg,
     marginBottom: spacing.md,
   },
-  fieldRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  fieldIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   fieldLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 15,
-    fontWeight: '800',
+    lineHeight: 21,
     color: colors.ink,
   },
   sliderHeading: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'baseline',
-    gap: spacing.sm,
-    marginBottom: spacing.xs,
+    gap: 8,
+    marginBottom: 4,
   },
   sliderValue: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    fontWeight: '700',
-    color: colors.inkSoft,
+    lineHeight: 17,
+    color: colors.inkMuted,
+    fontVariant: ['tabular-nums'],
   },
   helper: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
     lineHeight: 18,
     color: colors.inkSoft,
-    marginBottom: spacing.sm,
+    marginTop: 4,
+    marginBottom: 8,
   },
   sleepRow: {
     flexDirection: 'row',
-    gap: spacing.xs,
+    gap: 4,
   },
   sleepPill: {
     flex: 1,
     minHeight: 44,
     borderRadius: radius.sm,
-    borderWidth: 1.5,
-    borderColor: '#D8CFC0',
-    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sleepPillActive: {
-    borderColor: '#6C5B8A',
-    backgroundColor: '#F3EEF9',
+    borderColor: colors.dusk,
+    backgroundColor: colors.duskSoft,
   },
   sleepPillText: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 12,
-    fontWeight: '700',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  sleepPillTextActive: {
+    color: colors.ink,
+  },
+  oneWordHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    marginBottom: 8,
   },
   optional: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    color: colors.ghost,
-    marginBottom: spacing.sm,
+    lineHeight: 17,
+    color: colors.inkMuted,
   },
   feedback: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 14,
-    fontWeight: '700',
-    color: colors.leafInk,
     lineHeight: 20,
-    marginBottom: spacing.md,
+    color: colors.leafInk,
+    marginBottom: 12,
   },
-  feedbackError: { color: '#8A3B24' },
-  saveButton: { marginTop: spacing.sm },
+  feedbackError: { color: colors.error },
+  saveButton: { marginTop: 8 },
 });

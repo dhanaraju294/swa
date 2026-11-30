@@ -15,7 +15,7 @@ import {
 import { Button } from '../../design-system/Button';
 import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
-import { colors, spacing, radius, shadow } from '../../design-system/tokens';
+import { colors, spacing, radius } from '../../design-system/tokens';
 import { useLatestSpotCheckin, useSaveSpotCheckin } from '../../hooks/useSpotCheckins';
 import { useUI } from '../../hooks/useUI';
 import type { SpotCheckinInput } from '../../native/InwardEngine';
@@ -125,7 +125,6 @@ export default function SpotCheckinScreen() {
           <Button
             title={latest ? 'Review my answers' : SPOT_OPENING.cta}
             onPress={() => setPhase({ kind: 'screen', index: 0 })}
-            color={colors.ink}
             disabled={latestLoading}
             loading={latestLoading}
             style={styles.cta}
@@ -158,12 +157,7 @@ export default function SpotCheckinScreen() {
               {line}
             </Text>
           ))}
-          <Button
-            title={SPOT_CLOSING.cta}
-            onPress={() => router.replace('/(tabs)')}
-            color={colors.sage}
-            style={styles.cta}
-          />
+          <Button title={SPOT_CLOSING.cta} onPress={() => router.replace('/(tabs)')} style={styles.cta} />
         </View>
       </SafeAreaView>
     );
@@ -233,7 +227,6 @@ export default function SpotCheckinScreen() {
             onPress={next}
             disabled={!done || saving}
             loading={saving}
-            color={colors.gold}
             style={styles.cta}
           />
           {!done ? (
@@ -334,14 +327,14 @@ function QuestionBlock({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.outerBg },
+  safe: { flex: 1, backgroundColor: colors.paper },
   navHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: 8,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xs,
-    backgroundColor: colors.outerBg,
+    paddingVertical: 4,
+    backgroundColor: colors.paper,
   },
   navButton: {
     width: 44,
@@ -352,47 +345,48 @@ const styles = StyleSheet.create({
   },
   progressArea: { flex: 1, gap: 4 },
   progressTrack: {
-    height: 7,
-    borderRadius: 4,
+    height: 4,
+    borderRadius: 2,
     overflow: 'hidden',
-    backgroundColor: '#D8D2C8',
+    backgroundColor: colors.paperSunken,
   },
-  progressFill: { height: '100%', borderRadius: 4, backgroundColor: colors.leafInk },
+  progressFill: { height: '100%', borderRadius: 2, backgroundColor: colors.leaf },
   screenCount: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 11,
-    fontWeight: '700',
+    lineHeight: 16,
     color: colors.inkSoft,
     textAlign: 'center',
+    fontVariant: ['tabular-nums'],
   },
   scroll: { padding: spacing.lg, paddingBottom: spacing.xxxl },
-  loadingRow: { alignItems: 'center', gap: spacing.sm, marginTop: spacing.xl },
+  loadingRow: { alignItems: 'center', gap: 8, marginTop: spacing.xl },
   privacyNote: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
+    lineHeight: 18,
     color: colors.inkSoft,
     textAlign: 'center',
     marginTop: spacing.xl,
   },
-  exitButton: { minHeight: 44, minWidth: 44, justifyContent: 'center', padding: spacing.sm, marginTop: spacing.sm },
-  exitText: { fontFamily: 'Nunito_700Bold', fontSize: 14, fontWeight: '700', color: colors.inkSoft },
+  exitButton: { minHeight: 44, minWidth: 44, justifyContent: 'center', padding: 8, marginTop: 8 },
+  exitText: { fontFamily: 'Nunito_600SemiBold', fontSize: 14, lineHeight: 20, color: colors.inkSoft },
   saveError: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 13,
-    fontWeight: '700',
-    color: '#8A3B24',
     lineHeight: 19,
+    color: colors.error,
     marginTop: spacing.md,
-    marginBottom: spacing.sm,
+    marginBottom: 8,
   },
   screen: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.xxl },
   centered: { alignItems: 'center' },
   bigTitle: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 30,
+    lineHeight: 38,
     fontWeight: '600',
     color: colors.ink,
-    lineHeight: 38,
     textAlign: 'center',
     marginBottom: spacing.xl,
   },
@@ -400,103 +394,114 @@ const styles = StyleSheet.create({
   line: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 16,
+    lineHeight: 24,
     color: colors.inkSoft,
-    marginBottom: spacing.sm,
+    marginBottom: 8,
     textAlign: 'center',
   },
   cta: { marginTop: spacing.xxl, alignSelf: 'stretch' },
   resubmitNote: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 13.5,
-    fontWeight: '700',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.ink,
     textAlign: 'center',
-    marginBottom: spacing.sm,
+    marginBottom: 8,
   },
   progressHint: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
+    lineHeight: 18,
     color: colors.inkSoft,
     textAlign: 'center',
-    marginTop: spacing.md,
+    marginTop: 12,
+    fontVariant: ['tabular-nums'],
   },
   thisOrThatHint: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 13,
+    lineHeight: 18,
     color: colors.inkSoft,
-    marginBottom: spacing.md,
-    marginTop: -spacing.sm,
+    marginBottom: 12,
   },
   card: { padding: spacing.xl },
   intro: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 15,
+    lineHeight: 22,
     color: colors.inkSoft,
-    lineHeight: 21,
-    marginBottom: spacing.md,
-    marginTop: spacing.md,
+    marginBottom: 12,
+    marginTop: 8,
   },
   title: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 22,
+    lineHeight: 29,
     fontWeight: '600',
     color: colors.ink,
-    lineHeight: 29,
     marginBottom: spacing.lg,
-    marginTop: spacing.md,
+    marginTop: 8,
   },
   question: { marginTop: spacing.lg },
   questionFirst: { marginTop: 0 },
   questionTitle: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 18,
+    lineHeight: 24,
     fontWeight: '600',
     color: colors.ink,
-    lineHeight: 24,
-    marginBottom: spacing.md,
-    marginTop: spacing.md,
+    marginBottom: 12,
+    marginTop: 12,
   },
-  scaleHint: { fontFamily: 'Nunito_400Regular', fontSize: 13, color: colors.inkSoft, marginBottom: spacing.sm },
-  scaleRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: spacing.md },
+  scaleHint: { fontFamily: 'Nunito_400Regular', fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginBottom: 8 },
+  scaleRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 12 },
   scaleDot: {
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadow.soft,
   },
-  scaleDotActive: { backgroundColor: colors.gold },
-  scaleDotText: { fontFamily: 'Nunito_800ExtraBold', fontSize: 16, fontWeight: '800', color: colors.ink },
-  scaleDotTextActive: { color: colors.white },
-  pairRow: { flexDirection: 'row', gap: spacing.sm },
+  scaleDotActive: { backgroundColor: colors.leaf, borderColor: colors.leaf },
+  scaleDotText: {
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 16,
+    lineHeight: 22,
+    color: colors.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  scaleDotTextActive: { color: colors.surface },
+  pairRow: { flexDirection: 'row', gap: 8 },
   pairOption: { flex: 1, marginBottom: 0 },
   option: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.sm,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.xl,
-    marginBottom: spacing.md,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    ...shadow.soft,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: colors.hairline,
   },
-  optionActive: { borderColor: colors.sky },
-  optionText: { fontFamily: 'Nunito_700Bold', fontSize: 15, fontWeight: '700', color: colors.ink },
+  optionActive: { borderColor: colors.leaf, backgroundColor: colors.leafSoft },
+  optionText: { fontFamily: 'Nunito_400Regular', fontSize: 15, lineHeight: 21, color: colors.ink },
   commit: {
-    backgroundColor: colors.white,
+    backgroundColor: colors.surface,
     borderRadius: radius.sm,
     padding: spacing.xl,
     alignItems: 'center',
-    marginTop: spacing.sm,
+    marginTop: 8,
+    borderWidth: 1,
+    borderColor: colors.hairline,
   },
   commitText: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 18,
+    lineHeight: 26,
     fontWeight: '600',
     color: colors.ink,
-    lineHeight: 26,
     textAlign: 'center',
   },
 });

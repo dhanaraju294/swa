@@ -12,12 +12,13 @@ type Props = {
   accessibilityLabel?: string;
 };
 
+// Each face carries its own hue on purpose: the color means the mood.
 const faces = [
-  { bg: '#F3EEF9', stroke: '#8d7fae', mouth: 'M12 24 Q19 15 26 24' },
-  { bg: '#EAF5F9', stroke: '#5f9cb3', mouth: 'M12 23 Q19 19 26 23' },
-  { bg: '#F1F7EF', stroke: '#7fa384', mouth: 'M12 22 L26 22' },
-  { bg: '#FBF1DE', stroke: '#c99a2c', mouth: 'M12 20 Q19 25 26 20' },
-  { bg: '#FBEFEC', stroke: '#d4795f', mouth: 'M12 19 Q19 27 26 19' },
+  { bg: '#EFEBF4', stroke: '#7D6B99', mouth: 'M12 24 Q19 15 26 24' },
+  { bg: '#EAF2F5', stroke: '#5f8ba0', mouth: 'M12 23 Q19 19 26 23' },
+  { bg: '#F1EDE2', stroke: '#8A8578', mouth: 'M12 22 L26 22' },
+  { bg: '#F7EBD3', stroke: '#B4883C', mouth: 'M12 20 Q19 25 26 20' },
+  { bg: '#EBF1E4', stroke: '#5E7D53', mouth: 'M12 19 Q19 27 26 19' },
 ];
 
 const DEFAULT_LABELS = ['Very low', 'Low', 'Neutral', 'Good', 'Very good'];
@@ -43,7 +44,13 @@ export function MoodFacePicker({ value, onChange, labels = DEFAULT_LABELS, acces
               accessibilityHint={`Select mood ${moodValue} of 5`}
               accessibilityState={{ checked: selected, selected }}
             >
-              <View style={[styles.bubble, { backgroundColor: face.bg }, selected && styles.bubbleSelected]}>
+              <View
+                style={[
+                  styles.bubble,
+                  { backgroundColor: selected ? face.bg : colors.surface },
+                  selected && styles.bubbleSelected,
+                ]}
+              >
                 <Svg width="38" height="38" viewBox="0 0 38 38" accessible={false}>
                   <Circle cx="19" cy="19" r="17" fill={face.bg} />
                   <Path d={face.mouth} stroke={face.stroke} strokeWidth="2" fill="none" strokeLinecap="round" />
@@ -87,17 +94,17 @@ const styles = StyleSheet.create({
   },
   bubbleSelected: {
     borderColor: colors.leafInk,
-    borderWidth: 3,
+    borderWidth: 2,
     transform: [{ scale: 1.08 }],
   },
   labelWrap: {
     alignItems: 'center',
-    marginTop: 10,
+    marginTop: 12,
   },
   label: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 14,
-    fontWeight: '700',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.ink,
   },
 });

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../design-system/tokens';
 
 const ACTIVE_COLOR = colors.leafInk;
-const INACTIVE_COLOR = colors.inkSoft;
+const INACTIVE_COLOR = colors.inkMuted;
 
 type TabName = 'home' | 'heart' | 'book' | 'stats-chart' | 'person';
 type TabIconName =
@@ -42,7 +42,7 @@ function tabIcon(name: TabName) {
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
-  const bottomInset = Math.max(insets.bottom, 6);
+  const bottomInset = Math.max(insets.bottom, 8);
 
   return (
     <Tabs
@@ -50,17 +50,17 @@ export default function TabLayout() {
         tabBarActiveTintColor: ACTIVE_COLOR,
         tabBarInactiveTintColor: INACTIVE_COLOR,
         tabBarStyle: {
-          backgroundColor: '#FAF7F2',
+          backgroundColor: colors.paper,
           borderTopWidth: 1,
-          borderTopColor: colors.writingLine,
-          height: 58 + bottomInset,
+          borderTopColor: colors.hairline,
+          height: 56 + bottomInset,
           paddingBottom: bottomInset,
           paddingTop: 6,
         },
         tabBarLabelStyle: {
-          fontFamily: 'Nunito_700Bold',
-          fontSize: 12,
-          fontWeight: '700',
+          fontFamily: 'Nunito_600SemiBold',
+          fontSize: 11,
+          lineHeight: 15,
         },
         tabBarHideOnKeyboard: true,
         headerShown: false,
@@ -69,7 +69,7 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: tabIcon('home') }} />
       <Tabs.Screen
         name="on-the-spot"
-        options={{ title: 'Check-In', tabBarIcon: tabIcon('heart'), tabBarAccessibilityLabel: 'Check-In' }}
+        options={{ title: 'Check-in', tabBarIcon: tabIcon('heart'), tabBarAccessibilityLabel: 'Check-in' }}
       />
       <Tabs.Screen name="journal" options={{ title: 'My Path', tabBarIcon: tabIcon('book') }} />
       <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: tabIcon('stats-chart') }} />

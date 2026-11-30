@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
@@ -15,39 +16,38 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '../../design-system/Button';
 import { ExerciseCompletion } from '../../components/ExerciseCompletion';
-import { shouldCelebrateExercise } from '../../journey/completionCelebration';
+import { Button } from '../../design-system/Button';
+import { PetalMark } from '../../design-system/PetalMark';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
-import { colors, spacing, radius, shadow } from '../../design-system/tokens';
+import { colors, spacing, radius } from '../../design-system/tokens';
 import { useDailyCatalog, useDailyDay, useSaveJourneyPart, useStoredPartAnswers } from '../../hooks/useDailyJourney';
 import { useUI } from '../../hooks/useUI';
+import { shouldCelebrateExercise } from '../../journey/completionCelebration';
 import type { JourneyPart, JourneySession, JourneyStep } from '../../journey/types';
 
 const PARTS: JourneyPart[] = ['morning', 'exercise', 'evening'];
 
-const PART_META: Record<JourneyPart, { label: string; tint: string; soft: string; badge: string }> = {
+// Part-of-day markers: the hue means the time of day. Nothing else gets color.
+const PART_META: Record<JourneyPart, { label: string; tint: string; soft: string }> = {
   morning: {
     label: 'Morning',
-    tint: '#FDF6EC',
-    soft: '#F6C453',
-    badge: '☀️ Dawn',
+    tint: colors.goldSoft,
+    soft: colors.gold,
   },
   exercise: {
     label: 'Practice',
-    tint: '#F1F7EF',
-    soft: '#8fbf8f',
-    badge: '🌱 Practice',
+    tint: colors.leafSoft,
+    soft: colors.leaf,
   },
   evening: {
     label: 'Evening',
-    tint: '#F3EEF9',
-    soft: '#c3a6e0',
-    badge: '🌙 Dusk',
+    tint: colors.duskSoft,
+    soft: colors.dusk,
   },
 };
 
-const DEFAULT_FACES = ['😴', '😕', '😐', '🙂', '🚀'];
+const DEFAULT_FACES = ['1', '2', '3', '4', '5'];
 
 function sessionOf(content: NonNullable<ReturnType<typeof useDailyDay>['content']>, part: JourneyPart): JourneySession {
   return content[part];
@@ -107,7 +107,9 @@ export default function SessionScreen() {
   viewKeyRef.current = sessionDraftKey;
   useEffect(() => {
     mountedRef.current = true;
-    return () => { mountedRef.current = false; };
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
   const answersRef = useRef(answers);
@@ -253,7 +255,7 @@ export default function SessionScreen() {
   // Reopening/editing a saved exercise, reflections and failed saves never reach this branch.
   if (done && rewardDay !== null) {
     return (
-      <SafeAreaView style={[styles.safe, { backgroundColor: '#FAF8F2' }]}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: colors.paper }]}>
         <ExerciseCompletion
           day={rewardDay}
           active={isFocused}
@@ -286,7 +288,6 @@ export default function SessionScreen() {
           <Button
             title="Try again"
             onPress={refreshDay}
-            color={colors.gold}
             loading={loading}
             disabled={loading}
             style={{ marginTop: spacing.lg }}
@@ -311,14 +312,13 @@ export default function SessionScreen() {
             accessibilityLabel="Close activity"
             accessibilityHint="Your unfinished answers are saved on this device."
           >
-            <Text style={styles.close}>✕ Close</Text>
+            <Ionicons name="close" size={20} color={colors.inkSoft} accessible={false} />
+            <Text style={styles.close}>Close</Text>
           </TouchableOpacity>
-          <View style={styles.headerPill}>
-            <Text style={styles.headerTitle}>
-              Day {day} · {meta.badge}
-            </Text>
-          </View>
-          <View style={{ width: 60 }} accessible={false} />
+          <Text style={styles.headerTitle}>
+            Day {day} · {meta.label}
+          </Text>
+          <View style={{ width: 72 }} accessible={false} />
         </View>
 
         <View
@@ -353,9 +353,7 @@ export default function SessionScreen() {
         {done ? (
           <View style={styles.doneWrap}>
             <View style={styles.doneCard}>
-              <Text style={styles.doneEmoji} accessible={false}>
-                ✨
-              </Text>
+              <PetalMark size={56} />
               <Text style={styles.eyebrow}>{session.eyebrow}</Text>
               <Text style={styles.doneTitle}>That's it.</Text>
               <Text style={styles.doneBody}>
@@ -364,7 +362,7 @@ export default function SessionScreen() {
                   : `You completed the ${meta.label.toLowerCase()} reflection for Day ${day}. Your progress is saved.`}
               </Text>
               <View style={{ height: spacing.xl }} />
-              <Button title="Back to the path" color={colors.gold} onPress={() => router.back()} />
+              <Button title="Back to the path" onPress={() => router.back()} />
             </View>
           </View>
         ) : (
@@ -375,7 +373,7 @@ export default function SessionScreen() {
           >
             <View style={styles.screenCard}>
               <View style={styles.kickerRow}>
-                <Text style={styles.eyebrow}>{step?.kicker || session.eyebrow || 'SELF-AWARENESS'}</Text>
+                <Text style={styles.eyebrow}>{step?.kicker || session.eyebrow || 'Self-awareness'}</Text>
                 <Text style={styles.stepBadge} accessibilityLabel={`Step ${stepIndex + 1} of ${steps.length}`}>
                   {stepIndex + 1} of {steps.length}
                 </Text>
@@ -399,13 +397,12 @@ export default function SessionScreen() {
                 <Button
                   title={
                     step?.type === 'notice' || step?.type === 'info'
-                      ? step.cta || 'Continue →'
+                      ? step.cta || 'Continue'
                       : stepIndex === steps.length - 1
-                        ? 'Save this moment ✓'
-                        : 'Continue →'
+                        ? 'Save this moment'
+                        : 'Continue'
                   }
                   onPress={() => goNext(false)}
-                  color={colors.gold}
                   disabled={!canContinue || saving}
                   loading={saving}
                   style={styles.primaryBtn}
@@ -514,7 +511,7 @@ function TapChoiceBody({
                 <Text style={[styles.optionLabel, isSelected && styles.optionLabelActive]}>{opt.label}</Text>
               </View>
               <View style={[styles.radioDot, isSelected && styles.radioDotActive]} accessible={false}>
-                {isSelected ? <Text style={styles.checkMark}>✓</Text> : null}
+                {isSelected ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
               </View>
             </TouchableOpacity>
 
@@ -522,7 +519,7 @@ function TapChoiceBody({
               <TextInput
                 style={styles.otherInput}
                 placeholder="Type your answer here..."
-                placeholderTextColor={colors.ghost}
+                placeholderTextColor={colors.inkMuted}
                 value={otherText}
                 onChangeText={(text) => onChange(`other:${text}`)}
                 accessibilityLabel="Your other answer"
@@ -607,7 +604,7 @@ function MultiChoiceBody({
               <Text style={[styles.optionLabel, selected && styles.optionLabelActive]}>{option.label}</Text>
             </View>
             <View style={[styles.multiBox, selected && styles.multiBoxActive]} accessible={false}>
-              {selected ? <Text style={styles.checkMark}>✓</Text> : null}
+              {selected ? <Ionicons name="checkmark" size={13} color="#FFFFFF" /> : null}
             </View>
           </TouchableOpacity>
         );
@@ -616,7 +613,7 @@ function MultiChoiceBody({
         <TextInput
           style={styles.otherInput}
           placeholder="Other (type here)..."
-          placeholderTextColor={colors.ghost}
+          placeholderTextColor={colors.inkMuted}
           value={customText}
           onChangeText={(text) => {
             const next = selectedList.filter((item) => !item.startsWith('Other: '));
@@ -691,7 +688,7 @@ function SliderBody({
   const faces = step.faces && step.faces.length > 0 ? step.faces : DEFAULT_FACES;
   const numVal = parseInt(value || '3', 10);
   const faceIdx = Math.max(0, Math.min(faces.length - 1, Math.round(((numVal - 1) / 4) * (faces.length - 1))));
-  const currentFace = faces[faceIdx] || '🙂';
+  const currentFace = faces[faceIdx] || '3';
   const lowLabel = step.low || 'Low';
   const highLabel = step.high || 'High';
 
@@ -769,14 +766,14 @@ function TrueFalseBody({
           >
             <Text style={[styles.optionLabel, selected && styles.optionLabelActive]}>{option.label}</Text>
             <View style={[styles.radioDot, selected && styles.radioDotActive]} accessible={false}>
-              {selected ? <Text style={styles.checkMark}>✓</Text> : null}
+              {selected ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
             </View>
           </TouchableOpacity>
         );
       })}
       {value && revealText ? (
         <View style={styles.revealBox}>
-          <Text style={styles.revealIcon}>💡 Insight</Text>
+          <Text style={styles.revealLabel}>A closer look</Text>
           <Text style={styles.revealText}>{revealText}</Text>
         </View>
       ) : null}
@@ -843,18 +840,17 @@ function BreatheBody({
         accessibilityLabel={active ? `${phase}, ${secondsLeft} seconds remaining` : 'Breathing exercise ready'}
       >
         <Text style={styles.breathePhase} accessible={false}>
-          {active ? phase : '🌿'}
+          {active ? phase : 'Ready'}
         </Text>
         <Text style={styles.breatheSeconds} accessible={false}>
-          {active ? `${secondsLeft}s` : 'Ready'}
+          {active ? `${secondsLeft}s` : '12s'}
         </Text>
       </View>
       <Text style={styles.breatheLabel}>{step.body || 'Breathe in... Hold... Breathe out slowly.'}</Text>
       {!active ? (
         <Button
-          title={value ? 'Done ✓ (Tap to repeat)' : 'Start Breathing Exercise'}
+          title={value ? 'Done — tap to repeat' : 'Start breathing exercise'}
           onPress={start}
-          color={colors.sage}
           style={{ width: '100%', marginTop: 12 }}
         />
       ) : null}
@@ -919,20 +915,16 @@ function SpinBody({
         accessibilityLabel={value ? `Challenge selected: ${display}` : display}
         accessibilityLiveRegion="polite"
       >
-        <Text style={styles.spinEmoji} accessible={false}>
-          {value ? '🎉' : '🎲'}
-        </Text>
         <Text style={styles.spinText} accessible={false}>
           {display}
         </Text>
       </View>
       <Button
-        title={spinning ? 'Spinning...' : value ? 'Spin Again 🎲' : 'Spin! 🎲'}
+        title={spinning ? 'Spinning...' : value ? 'Spin again' : 'Spin'}
         onPress={spin}
         disabled={spinning}
         loading={spinning}
-        color={colors.gold}
-        style={{ width: '100%', marginTop: 14 }}
+        style={{ width: '100%', marginTop: 16 }}
       />
     </View>
   );
@@ -993,13 +985,17 @@ function CountdownBody({
         accessibilityLabel={value ? 'Countdown completed' : `${seconds} seconds remaining`}
         accessibilityLiveRegion="polite"
       >
-        <Text style={styles.countdownNum} accessible={false}>
-          {value ? '🌟' : `${seconds}`}
-        </Text>
+        {value ? (
+          <Ionicons name="checkmark" size={36} color={colors.leafInk} accessible={false} />
+        ) : (
+          <Text style={styles.countdownNum} accessible={false}>
+            {seconds}
+          </Text>
+        )}
       </View>
-      <Text style={styles.countdownLabel}>{value ? 'Completed! Fantastic job.' : 'Take this moment right now.'}</Text>
+      <Text style={styles.countdownLabel}>{value ? 'Completed. Nicely done.' : 'Take this moment right now.'}</Text>
       {!running && !value ? (
-        <Button title="Start Timer" onPress={start} color={colors.gold} style={{ width: '100%', marginTop: 14 }} />
+        <Button title="Start timer" onPress={start} style={{ width: '100%', marginTop: 16 }} />
       ) : null}
     </View>
   );
@@ -1031,10 +1027,8 @@ function TextPromiseBody({
 
 function InfoBody({ step, accent }: { step: JourneyStep; accent: string }) {
   return (
-    <View style={[styles.insightCard, { borderColor: accent }]}>
-      <View style={styles.insightHeader}>
-        <Text style={styles.insightBadge}>💡 {step.insightTitle || 'KEY TAKEAWAY'}</Text>
-      </View>
+    <View style={styles.insightCard}>
+      <Text style={styles.insightLabel}>{step.insightTitle || 'Why this matters'}</Text>
       <Text style={styles.insightBody}>
         {step.body || 'You have taken another conscious step inward today. Keep building your daily momentum.'}
       </Text>
@@ -1073,7 +1067,7 @@ function ThisOrThatBody({
               {option.sub ? <Text style={styles.optionSub}>{option.sub}</Text> : null}
             </View>
             <View style={[styles.radioDot, selected && styles.radioDotActive]} accessible={false}>
-              {selected ? <Text style={styles.checkMark}>✓</Text> : null}
+              {selected ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
             </View>
           </TouchableOpacity>
         );
@@ -1083,7 +1077,7 @@ function ThisOrThatBody({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.cream },
+  safe: { flex: 1, backgroundColor: colors.paper },
   center: {
     flex: 1,
     alignItems: 'center',
@@ -1092,94 +1086,80 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
-    paddingBottom: spacing.sm,
+    paddingTop: 4,
+    paddingBottom: 8,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
   closeBtn: {
-    minWidth: 60,
+    minWidth: 72,
     minHeight: 44,
-    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    justifyContent: 'flex-start',
     paddingHorizontal: 8,
   },
   close: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 14,
-    fontWeight: '700',
+    lineHeight: 20,
     color: colors.inkSoft,
   },
-  headerPill: {
-    backgroundColor: 'rgba(255,255,255,0.85)',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.06)',
-  },
   headerTitle: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 12.5,
-    fontWeight: '800',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.ink,
-    letterSpacing: 0.5,
+    fontVariant: ['tabular-nums'],
   },
   barTrack: {
-    height: 6,
-    backgroundColor: 'rgba(255,255,255,0.7)',
+    height: 4,
+    backgroundColor: 'rgba(255,255,255,0.75)',
     marginHorizontal: spacing.lg,
-    borderRadius: radius.full,
+    borderRadius: 2,
     overflow: 'hidden',
   },
-  barFill: { height: 6, borderRadius: radius.full },
+  barFill: { height: 4, borderRadius: 2 },
   editingBanner: {
     marginHorizontal: spacing.lg,
-    marginTop: spacing.sm,
+    marginTop: 8,
     backgroundColor: 'rgba(255,255,255,0.8)',
-    borderRadius: 12,
+    borderRadius: radius.sm,
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
   editingText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    fontWeight: '700',
-    color: colors.ink,
     lineHeight: 17,
+    color: colors.ink,
   },
-  scroll: { padding: spacing.md, paddingBottom: 40 },
+  scroll: { padding: 8, paddingBottom: 40 },
   screenCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     padding: 24,
-    ...shadow.lift,
-    borderWidth: 1,
-    borderColor: 'rgba(0,0,0,0.04)',
   },
   kickerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    marginBottom: 12,
   },
   eyebrow: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 2.4,
-    textTransform: 'uppercase',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 12,
+    lineHeight: 17,
     color: colors.inkSoft,
   },
   stepBadge: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 12,
+    lineHeight: 17,
     color: colors.inkSoft,
-    backgroundColor: '#F5F2EC',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: radius.full,
+    fontVariant: ['tabular-nums'],
   },
   prompt: {
     fontFamily: 'Fraunces_600SemiBold',
@@ -1187,31 +1167,27 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.ink,
     lineHeight: 32,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   hint: {
     fontFamily: 'Nunito_400Regular',
-    fontSize: 13.5,
+    fontSize: 14,
     color: colors.inkSoft,
-    fontStyle: 'italic',
     lineHeight: 20,
     marginBottom: 16,
   },
   navRow: { marginTop: 24 },
   saveErrorBox: {
-    backgroundColor: '#FBEAE4',
-    borderLeftWidth: 4,
-    borderLeftColor: '#8A3B24',
-    borderRadius: 12,
+    backgroundColor: colors.errorSoft,
+    borderRadius: radius.sm,
     padding: 12,
     marginTop: 12,
   },
   saveErrorText: {
     fontFamily: 'Nunito_600SemiBold',
     fontSize: 13,
-    fontWeight: '600',
-    color: '#8A3B24',
     lineHeight: 19,
+    color: colors.error,
   },
   primaryBtn: { width: '100%' },
   skipBtn: {
@@ -1222,26 +1198,25 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   skipText: {
-    fontFamily: 'Nunito_600SemiBold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 13,
-    fontWeight: '600',
+    lineHeight: 19,
     color: colors.inkSoft,
   },
   optionStack: { marginTop: 8 },
   optionCard: {
     minHeight: 52,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    backgroundColor: colors.surface,
+    borderRadius: radius.sm,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderWidth: 2,
-    borderColor: '#ECE5F5',
+    borderWidth: 1,
+    borderColor: colors.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    ...shadow.soft,
   },
-  optionCardActive: { borderColor: colors.ink, backgroundColor: '#FFF' },
+  optionCardActive: { borderColor: colors.leaf, backgroundColor: colors.leafSoft },
   optionContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1250,49 +1225,48 @@ const styles = StyleSheet.create({
   },
   optionEmoji: { fontSize: 20, marginRight: 12 },
   optionLabel: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 15,
-    fontWeight: '700',
+    lineHeight: 21,
     color: colors.ink,
     flex: 1,
-    lineHeight: 21,
   },
-  optionLabelActive: { color: colors.ink },
+  optionLabelActive: { color: colors.leafInk, fontFamily: 'Nunito_600SemiBold' },
   optionSub: {
     fontFamily: 'Nunito_400Regular',
-    fontSize: 12.5,
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.inkSoft,
-    marginTop: 3,
+    marginTop: 4,
   },
   radioDot: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#D8CFC0',
+    borderWidth: 1.5,
+    borderColor: colors.writingLine,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF',
+    backgroundColor: colors.surface,
   },
-  radioDotActive: { borderColor: colors.ink, backgroundColor: colors.gold },
+  radioDotActive: { borderColor: colors.leaf, backgroundColor: colors.leaf },
   multiBox: {
     width: 24,
     height: 24,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: '#D8CFC0',
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: colors.writingLine,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF',
+    backgroundColor: colors.surface,
   },
-  multiBoxActive: { borderColor: colors.ink, backgroundColor: colors.sage },
-  checkMark: { fontSize: 12, fontWeight: '800', color: colors.ink },
+  multiBoxActive: { borderColor: colors.leaf, backgroundColor: colors.leaf },
   otherInput: {
     minHeight: 44,
-    backgroundColor: '#FBF8F4',
-    borderWidth: 1.5,
-    borderColor: colors.cardBorder,
-    borderRadius: 12,
+    backgroundColor: colors.surfaceTint,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    borderRadius: radius.sm,
     padding: 12,
     marginTop: 8,
     fontFamily: 'Nunito_400Regular',
@@ -1300,12 +1274,10 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   scaleCard: {
-    backgroundColor: '#FBF8F4',
-    borderRadius: 18,
-    padding: 18,
+    backgroundColor: colors.surfaceTint,
+    borderRadius: radius.md,
+    padding: 16,
     marginTop: 8,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
   },
   scaleRow: {
     flexDirection: 'row',
@@ -1317,63 +1289,59 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#ECE5F5',
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
-    ...shadow.soft,
   },
-  scaleBtnActive: { backgroundColor: colors.gold, borderColor: colors.ink },
+  scaleBtnActive: { backgroundColor: colors.leaf, borderColor: colors.leaf },
   scaleBtnText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 16,
-    fontWeight: '800',
+    lineHeight: 22,
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
   },
-  scaleBtnTextActive: { color: colors.ink },
+  scaleBtnTextActive: { color: colors.surface },
   scaleEnds: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginTop: 8,
   },
   scaleEndText: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    fontWeight: '700',
+    lineHeight: 17,
     color: colors.inkSoft,
   },
   faceSliderCard: {
-    backgroundColor: '#FBF8F4',
-    borderRadius: 18,
-    padding: 18,
+    backgroundColor: colors.surfaceTint,
+    borderRadius: radius.md,
+    padding: 16,
     marginTop: 8,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
   },
   faceDisplay: { alignItems: 'center', marginBottom: 12 },
-  bigFace: { fontSize: 48, marginBottom: 4 },
+  bigFace: { fontSize: 34, lineHeight: 44, marginBottom: 4, color: colors.ink, fontFamily: 'Fraunces_600SemiBold' },
   faceValue: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 13,
-    fontWeight: '700',
+    lineHeight: 18,
     color: colors.inkSoft,
+    fontVariant: ['tabular-nums'],
   },
   revealBox: {
-    backgroundColor: '#FFF8EE',
-    borderRadius: 14,
-    padding: 14,
+    backgroundColor: colors.goldSoft,
+    borderRadius: radius.sm,
+    padding: 16,
     marginTop: 12,
-    borderLeftWidth: 4,
-    borderLeftColor: colors.gold,
   },
-  revealIcon: {
-    fontFamily: 'Nunito_800ExtraBold',
+  revealLabel: {
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 12,
-    fontWeight: '800',
-    color: '#8A5D00',
+    lineHeight: 17,
+    color: colors.goldInk,
     marginBottom: 4,
-    textTransform: 'uppercase',
   },
   revealText: {
     fontFamily: 'Nunito_400Regular',
@@ -1381,30 +1349,29 @@ const styles = StyleSheet.create({
     color: colors.ink,
     lineHeight: 20,
   },
-  breatheWrap: { alignItems: 'center', paddingVertical: 18 },
+  breatheWrap: { alignItems: 'center', paddingVertical: 16 },
   breatheCircle: {
     width: 140,
     height: 140,
     borderRadius: 70,
-    borderWidth: 6,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F1F7EF',
+    backgroundColor: colors.surface,
     marginBottom: 16,
-    ...shadow.soft,
   },
   breathePhase: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 20,
     fontFamily: 'Fraunces_600SemiBold',
     color: colors.ink,
   },
   breatheSeconds: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 14,
-    fontWeight: '700',
+    lineHeight: 20,
     color: colors.inkSoft,
     marginTop: 4,
+    fontVariant: ['tabular-nums'],
   },
   breatheLabel: {
     fontFamily: 'Nunito_400Regular',
@@ -1416,81 +1383,76 @@ const styles = StyleSheet.create({
   spinCard: { alignItems: 'center', marginTop: 8 },
   spinResultBox: {
     width: '100%',
-    backgroundColor: '#FDF6EC',
-    borderRadius: 18,
+    backgroundColor: colors.surfaceTint,
+    borderRadius: radius.md,
     padding: 20,
-    borderWidth: 2,
-    borderColor: '#ECE5F5',
+    borderWidth: 1,
+    borderColor: colors.hairline,
     alignItems: 'center',
-    ...shadow.soft,
   },
-  spinResultBoxSelected: { borderColor: colors.gold },
-  spinEmoji: { fontSize: 36, marginBottom: 8 },
+  spinResultBoxSelected: { borderColor: colors.leaf, backgroundColor: colors.leafSoft },
   spinText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 16,
-    fontWeight: '800',
+    lineHeight: 23,
     color: colors.ink,
     textAlign: 'center',
   },
-  countdownWrap: { alignItems: 'center', paddingVertical: 18 },
+  countdownWrap: { alignItems: 'center', paddingVertical: 16 },
   countdownRing: {
     width: 110,
     height: 110,
     borderRadius: 55,
-    borderWidth: 5,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFF',
-    marginBottom: 14,
-    ...shadow.lift,
+    backgroundColor: colors.surface,
+    marginBottom: 16,
   },
   countdownNum: {
-    fontFamily: 'Fraunces_700Bold',
+    fontFamily: 'Fraunces_600SemiBold',
     fontSize: 32,
-    fontWeight: '700',
+    lineHeight: 40,
+    fontWeight: '600',
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
   },
   countdownLabel: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 14,
     color: colors.inkSoft,
     textAlign: 'center',
+    lineHeight: 20,
   },
   writingWrap: {
-    backgroundColor: '#FBF8F4',
-    borderRadius: 16,
+    backgroundColor: colors.surfaceTint,
+    borderRadius: radius.sm,
     padding: 16,
     marginTop: 8,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
   },
   insightCard: {
-    backgroundColor: '#FDF7EC',
-    borderRadius: 18,
+    backgroundColor: colors.leafSoft,
+    borderRadius: radius.md,
     padding: 20,
-    borderLeftWidth: 5,
     marginTop: 8,
-    ...shadow.soft,
   },
-  insightHeader: { marginBottom: 8 },
-  insightBadge: {
-    fontFamily: 'Nunito_800ExtraBold',
+  insightLabel: {
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 12,
-    fontWeight: '800',
-    color: colors.ink,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    lineHeight: 17,
+    color: colors.leafInk,
+    marginBottom: 8,
   },
   insightBody: {
     fontFamily: 'Nunito_400Regular',
-    fontSize: 14.5,
+    fontSize: 15,
     color: colors.ink,
     lineHeight: 22,
   },
   emptyTitle: {
     fontFamily: 'Fraunces_600SemiBold',
-    fontSize: 28,
+    fontSize: 26,
+    lineHeight: 34,
     fontWeight: '600',
     color: colors.ink,
     textAlign: 'center',
@@ -1505,19 +1467,18 @@ const styles = StyleSheet.create({
   },
   doneWrap: { flex: 1, justifyContent: 'center', padding: spacing.lg },
   doneCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
-    padding: 30,
+    padding: 28,
     alignItems: 'center',
-    ...shadow.lift,
   },
-  doneEmoji: { fontSize: 48, marginBottom: 12 },
   doneTitle: {
-    fontFamily: 'Fraunces_700Bold',
-    fontSize: 30,
-    fontWeight: '700',
+    fontFamily: 'Fraunces_600SemiBold',
+    fontSize: 28,
+    lineHeight: 36,
+    fontWeight: '600',
     color: colors.ink,
-    marginVertical: 6,
+    marginVertical: 8,
   },
   doneBody: {
     fontFamily: 'Nunito_400Regular',

@@ -2,10 +2,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useIsFocused } from '@react-navigation/native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
-import { colors, spacing, radius } from '../../design-system/tokens';
+import { colors, spacing } from '../../design-system/tokens';
 import { useAwarenessSnapshot, useStreak } from '../../hooks/useAwareness';
 import { useCheckins } from '../../hooks/useCheckins';
 import { useDailyCatalog } from '../../hooks/useDailyJourney';
@@ -16,7 +17,6 @@ import {
   dimensionLabel,
   evidenceCards,
   innerWeather,
-  moodFace,
   namedFeelings,
   pathStats,
   resolveAwareness,
@@ -180,10 +180,9 @@ export default function InsightsScreen() {
   const thisWeek = compare.thisWeek;
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Insights</Text>
-        <Ionicons name="sparkles" size={18} color="#C99A2C" />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -207,8 +206,8 @@ export default function InsightsScreen() {
         ) : null}
 
         {/* This week vs last week */}
-        <Card style={styles.card}>
-          <EyebrowLabel label="THIS WEEK" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="This week" />
           <Text style={styles.cardHead}>
             {thisWeek.count === 0
               ? 'No check-ins in the last 7 days yet.'
@@ -217,48 +216,33 @@ export default function InsightsScreen() {
           <View style={styles.weatherGrid}>
             <MetricTile
               label="Mood"
-              value={thisWeek.avgMood != null ? `${moodFace(thisWeek.avgMood)} ${thisWeek.avgMood.toFixed(1)}/5` : '—'}
+              value={thisWeek.avgMood != null ? `${thisWeek.avgMood.toFixed(1)}/5` : '—'}
               delta={formatDelta(compare.dMood)}
               invert={false}
-              series={weather.days.map((d) => d.mood)}
-              max={5}
-              color={colors.gold}
             />
             <MetricTile
               label="Energy"
               value={thisWeek.avgEnergy != null ? `${Math.round(thisWeek.avgEnergy)}/100` : '—'}
               delta={compare.dEnergy != null ? `${formatDelta(compare.dEnergy, 0)} pts` : null}
               invert={false}
-              series={weather.days.map((d) => d.energy)}
-              max={100}
-              color={colors.gold}
             />
             <MetricTile
               label="Stress"
               value={thisWeek.avgStress != null ? `${Math.round(thisWeek.avgStress)}/100` : '—'}
               delta={compare.dStress != null ? `${formatDelta(compare.dStress, 0)} pts` : null}
               invert
-              series={weather.days.map((d) => d.stress)}
-              max={100}
-              color={colors.peach}
             />
             <MetricTile
               label="Sleep"
               value={thisWeek.avgSleepHours != null ? `${thisWeek.avgSleepHours.toFixed(1)}h` : '—'}
               delta={compare.dSleep != null ? `${formatDelta(compare.dSleep)}h` : null}
               invert={false}
-              series={weather.days.map((d) => (d.sleep != null ? d.sleep + 3 : undefined))}
-              max={8}
-              color="#8D7FAE"
             />
             <MetricTile
               label="Confidence"
               value={thisWeek.avgConfidence != null ? `${Math.round(thisWeek.avgConfidence)}/100` : '—'}
               delta={compare.dConfidence != null ? `${formatDelta(compare.dConfidence, 0)} pts` : null}
               invert={false}
-              series={weather.days.map((day) => day.confidence)}
-              max={100}
-              color={colors.sage}
             />
           </View>
           <MoodWeek days={weather.days} />
@@ -274,8 +258,8 @@ export default function InsightsScreen() {
         </Card>
 
         {/* Independent reflection and exercise progression */}
-        <Card style={styles.card}>
-          <EyebrowLabel label="YOUR TWO FLOWS" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Your two flows" />
           <Text style={styles.cardHead}>
             Reflections · Day {reflectionDay} of {total} · {reflectionPartsDone}/2 complete
           </Text>
@@ -286,7 +270,7 @@ export default function InsightsScreen() {
               return (
                 <View key={part} style={[styles.loopChip, done ? styles.loopChipDone : styles.loopChipOpen]}>
                   <Ionicons name={meta.icon} size={14} color={done ? colors.leaf : colors.inkSoft} />
-                  <Text style={[styles.loopChipText, done && styles.loopChipTextDone]}>{meta.label}</Text>
+                  <Text style={styles.loopChipText}>{meta.label}</Text>
                   <Text style={[styles.loopChipState, done ? styles.loopDone : styles.loopOpen]}>
                     {done ? 'complete' : 'open'}
                   </Text>
@@ -304,7 +288,7 @@ export default function InsightsScreen() {
                 size={14}
                 color={exerciseStatus?.exercise ? colors.leaf : colors.inkSoft}
               />
-              <Text style={[styles.loopChipText, exerciseStatus?.exercise && styles.loopChipTextDone]}>Exercise</Text>
+              <Text style={styles.loopChipText}>Exercise</Text>
               <Text style={[styles.loopChipState, exerciseStatus?.exercise ? styles.loopDone : styles.loopOpen]}>
                 {exerciseStatus?.exercise ? 'complete' : 'open'}
               </Text>
@@ -316,9 +300,8 @@ export default function InsightsScreen() {
         </Card>
 
         {/* This week — activity by calendar date, independent of sequence day */}
-        <Card style={styles.card}>
-          <EyebrowLabel label="SEVEN DAYS" />
-          <Text style={styles.cardHead}>Sun, leaf, moon — the three marks of a day.</Text>
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Seven days" />
           <View style={styles.week}>
             {week.map((d) => {
               const partsToday = Number(d.morning) + Number(d.exercise) + Number(d.evening);
@@ -347,11 +330,11 @@ export default function InsightsScreen() {
         </Card>
 
         {/* Evidence-backed observations */}
-        <EyebrowLabel label="WHAT THIS IS SHOWING YOU" />
+        <EyebrowLabel label="What this is showing you" />
         {story.length === 0 ? (
-          <Card style={styles.insightRow}>
-            <View style={[styles.insightIcon, { backgroundColor: '#FBF1DE' }]}>
-              <Ionicons name="eye" size={17} color="#C99A2C" />
+          <Card style={styles.insightRow} bordered>
+            <View style={styles.insightIconBox}>
+              <Ionicons name="eye" size={18} color={colors.inkSoft} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.insightTitle}>Waiting on a pattern</Text>
@@ -363,9 +346,9 @@ export default function InsightsScreen() {
           </Card>
         ) : (
           story.map((ins) => (
-            <Card key={ins.id} style={styles.insightRow}>
-              <View style={[styles.insightIcon, { backgroundColor: ins.tint }]}>
-                <Ionicons name={ins.icon} size={17} color={ins.iconColor} />
+            <Card key={ins.id} style={styles.insightRow} bordered>
+              <View style={styles.insightIconBox}>
+                <Ionicons name={ins.icon} size={18} color={ins.iconColor} />
               </View>
               <View style={{ flex: 1 }}>
                 <View style={styles.insightTitleRow}>
@@ -379,8 +362,8 @@ export default function InsightsScreen() {
         )}
 
         {/* Named feelings */}
-        <Card style={styles.card}>
-          <EyebrowLabel label="FEELINGS YOU'VE NAMED" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Feelings you've named" />
           {feelings.length === 0 ? (
             <Text style={styles.emptyText}>
               One-word check-ins and on-the-spot notes collect here. Naming is how patterns get visible.
@@ -404,8 +387,8 @@ export default function InsightsScreen() {
         </Card>
 
         {/* Path stats */}
-        <Card style={styles.card}>
-          <EyebrowLabel label="THE PATH" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="The path" />
           <View style={styles.statRow}>
             <Stat n={stats.reflectionDaysDone} label="reflection days" />
             <Stat n={stats.exerciseDaysDone} label="exercise days" />
@@ -422,8 +405,8 @@ export default function InsightsScreen() {
         </Card>
 
         {/* Awareness */}
-        <Card style={styles.card}>
-          <EyebrowLabel label="AWARENESS DIMENSIONS" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Awareness dimensions" />
           {overall ? (
             <Text style={styles.cardHead}>
               Overall {overall.score} · {awarenessLine(overall.score)}
@@ -443,8 +426,8 @@ export default function InsightsScreen() {
         </Card>
 
         {spot ? (
-          <Card style={styles.card}>
-            <EyebrowLabel label="YOU NOTICED" />
+          <Card style={styles.card} bordered>
+            <EyebrowLabel label="You noticed" />
             <Text style={styles.cardHead}>From your first inward check-in — a snapshot, not a verdict.</Text>
             <SpotLine label="Right now" value={spot.presentMoment} />
             <SpotLine label="Under difficulty" value={spot.difficultyFirst} />
@@ -459,8 +442,8 @@ export default function InsightsScreen() {
           </Card>
         ) : null}
 
-        <Card style={styles.card}>
-          <EyebrowLabel label="SHOWING UP" />
+        <Card style={styles.card} bordered>
+          <EyebrowLabel label="Showing up" />
           <View style={styles.statRow}>
             <Stat n={streak?.currentStreak || 0} label="current streak" />
             <Stat n={streak?.longestStreak || 0} label="longest" />
@@ -477,13 +460,13 @@ export default function InsightsScreen() {
           accessibilityState={{ expanded: showLogs }}
         >
           <Text style={styles.moreText}>{showLogs ? 'Hide the log' : 'See the log behind this'}</Text>
-          <Ionicons name={showLogs ? 'chevron-up' : 'chevron-down'} size={16} color={colors.ink} />
+          <Ionicons name={showLogs ? 'chevron-up' : 'chevron-down'} size={16} color={colors.inkSoft} />
         </TouchableOpacity>
 
         {showLogs ? (
           <>
-            <Card style={styles.card}>
-              <EyebrowLabel label="YOUR REFLECTIONS" />
+            <Card style={styles.card} bordered>
+              <EyebrowLabel label="Your reflections" />
               {reflections.length === 0 ? (
                 <Text style={styles.emptyText}>Finish a morning, practice, or evening to leave a trace.</Text>
               ) : (
@@ -512,10 +495,10 @@ export default function InsightsScreen() {
               ) : null}
             </Card>
 
-            <Card style={styles.card}>
-              <EyebrowLabel label="RECENT CHECK-INS" />
+            <Card style={styles.card} bordered>
+              <EyebrowLabel label="Recent check-ins" />
               {checkins.length === 0 ? (
-                <Text style={styles.emptyText}>No check-ins yet. Start your first one from the Check-In tab.</Text>
+                <Text style={styles.emptyText}>No check-ins yet. Start your first one from the Check-in tab.</Text>
               ) : (
                 lastCheckins.map((c: Checkin) => (
                   <View
@@ -531,9 +514,9 @@ export default function InsightsScreen() {
                         day: 'numeric',
                       })}
                     </Text>
-                    <View style={styles.checkinMood}>
-                      <Text style={styles.moodEmoji}>{moodFace(c.mood)}</Text>
-                    </View>
+                    <Text style={styles.checkinMood} accessible={false}>
+                      {c.mood}/5
+                    </Text>
                     <Text style={styles.checkinWord}>{c.oneWord || '—'}</Text>
                     <Text style={styles.checkinMeta}>
                       E{c.energy} · S{c.stress} · {c.sleep + 3}h
@@ -557,7 +540,7 @@ export default function InsightsScreen() {
 
         <View style={{ height: 40 }} />
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -573,10 +556,15 @@ function MoodWeek({ days }: { days: { iso: string; label: string; mood?: number 
           <View key={d.iso} style={styles.moodWeekCol}>
             <View style={styles.moodWeekTrack}>
               <View
-                style={[styles.moodWeekFill, { height: h, backgroundColor: d.mood == null ? '#EFE9DC' : colors.gold }]}
+                style={[
+                  styles.moodWeekFill,
+                  { height: h, backgroundColor: d.mood == null ? colors.paperSunken : colors.gold },
+                ]}
               />
             </View>
-            <Text style={styles.moodWeekFace}>{d.mood == null ? '·' : moodFace(d.mood)}</Text>
+            <Text style={[styles.weekLabel, d.mood != null && styles.weekLabelFilled]}>
+              {d.mood == null ? '·' : d.mood.toFixed(1)}
+            </Text>
             <Text style={styles.weekLabel}>{d.label}</Text>
           </View>
         );
@@ -590,23 +578,17 @@ function MetricTile({
   value,
   delta,
   invert,
-  series,
-  max,
-  color,
 }: {
   label: string;
   value: string;
   delta: string | null;
   invert: boolean;
-  series: (number | undefined)[];
-  max: number;
-  color: string;
 }) {
   const up = delta != null && delta.startsWith('+');
   const down = delta != null && delta.startsWith('−');
   const good = invert ? down : up;
   const bad = invert ? up : down;
-  const deltaColor = good ? colors.leafInk : bad ? '#8A3B24' : colors.inkSoft;
+  const deltaColor = good ? colors.leafInk : bad ? colors.error : colors.inkSoft;
   return (
     <View
       style={styles.weatherCell}
@@ -620,27 +602,19 @@ function MetricTile({
         <Text style={styles.weatherValue}>{value}</Text>
         {delta && delta !== '0' ? <Text style={[styles.delta, { color: deltaColor }]}>{delta}</Text> : null}
       </View>
-      <View style={styles.spark}>
-        {series.map((v, i) => {
-          const h = v == null ? 3 : Math.max(4, Math.round((v / max) * 22));
-          return (
-            <View key={i} style={[styles.sparkBar, { height: h, backgroundColor: v == null ? '#EFE9DC' : color }]} />
-          );
-        })}
-      </View>
     </View>
   );
 }
 
 function PetalDot({ filled, tone }: { filled: boolean; tone: 'sun' | 'leaf' | 'moon' }) {
-  const color = tone === 'sun' ? colors.gold : tone === 'leaf' ? colors.leaf : '#8D7FAE';
-  return <View style={[styles.petal, { backgroundColor: filled ? color : '#EFE9DC' }]} />;
+  const color = tone === 'sun' ? colors.gold : tone === 'leaf' ? colors.leaf : colors.dusk;
+  return <View style={[styles.petal, { backgroundColor: filled ? color : colors.paperSunken }]} />;
 }
 
 function Stat({ n, label, warn }: { n: number; label: string; warn?: boolean }) {
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${n} ${label}`}>
-      <Text style={[styles.statN, warn && { color: '#C46A52' }]} accessible={false}>
+      <Text style={[styles.statN, warn && { color: colors.clay }]} accessible={false}>
         {n}
       </Text>
       <Text style={styles.statL} accessible={false}>
@@ -661,23 +635,18 @@ function SpotLine({ label, value }: { label: string; value: string | undefined }
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.cream },
+  container: { flex: 1, backgroundColor: colors.paper },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.xs,
+    paddingBottom: 4,
   },
   headerTitle: {
-    flex: 1,
     fontFamily: 'Fraunces_600SemiBold',
-    fontSize: 20,
+    fontSize: 24,
+    lineHeight: 32,
     fontWeight: '600',
     color: colors.ink,
-    textAlign: 'center',
-    marginRight: 24,
   },
   content: {
     paddingHorizontal: spacing.lg,
@@ -686,29 +655,27 @@ const styles = StyleSheet.create({
   lead: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 24,
+    lineHeight: 32,
     fontWeight: '600',
     color: colors.ink,
-    lineHeight: 32,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   leadBody: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 14,
-    color: colors.inkSoft,
     lineHeight: 21,
+    color: colors.inkSoft,
     marginBottom: spacing.lg,
   },
   lensWrap: {
     marginBottom: spacing.lg,
   },
   lensKicker: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 10.5,
-    fontWeight: '800',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 12,
+    lineHeight: 17,
     color: colors.inkSoft,
-    letterSpacing: 2,
-    textTransform: 'uppercase',
-    marginBottom: spacing.sm,
+    marginBottom: 8,
   },
   lensChip: {
     backgroundColor: colors.leafSoft,
@@ -717,40 +684,40 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   lensChipChallenge: {
-    backgroundColor: '#FBEFEC',
+    backgroundColor: colors.errorSoft,
   },
   lensChipText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    fontWeight: '800',
+    lineHeight: 17,
     color: colors.ink,
   },
   intention: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 15,
+    lineHeight: 22,
     fontWeight: '600',
     color: colors.ink,
-    lineHeight: 22,
-    marginTop: spacing.md,
+    marginTop: 12,
   },
   card: {
     padding: spacing.lg,
     marginBottom: spacing.md,
   },
   cardHead: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 13.5,
-    fontWeight: '700',
-    color: colors.ink,
-    marginBottom: spacing.md,
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 13,
     lineHeight: 19,
+    color: colors.ink,
+    marginBottom: 12,
+    fontVariant: ['tabular-nums'],
   },
   hint: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 12,
-    color: colors.inkSoft,
     lineHeight: 17,
-    marginTop: spacing.md,
+    color: colors.inkSoft,
+    marginTop: 12,
   },
   loopRow: {
     flexDirection: 'row',
@@ -758,8 +725,8 @@ const styles = StyleSheet.create({
   },
   loopChip: {
     flex: 1,
-    borderRadius: 14,
-    paddingVertical: 10,
+    borderRadius: 12,
+    paddingVertical: 12,
     paddingHorizontal: 8,
     alignItems: 'center',
     gap: 4,
@@ -768,28 +735,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.leafSoft,
   },
   loopChipOpen: {
-    backgroundColor: '#F4EFE6',
+    backgroundColor: colors.surfaceTint,
   },
   loopChipText: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 11,
-    fontWeight: '800',
-    color: colors.ink,
-  },
-  loopChipTextDone: {
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
     color: colors.ink,
   },
   secondFlowTitle: {
     marginTop: spacing.lg,
   },
   loopChipState: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 10,
-    fontWeight: '700',
-    textTransform: 'lowercase',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 11,
+    lineHeight: 15,
   },
-  loopDone: { color: colors.leaf },
-  loopOpen: { color: colors.inkSoft },
+  loopDone: { color: colors.leafInk },
+  loopOpen: { color: colors.inkMuted },
   week: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -798,27 +761,33 @@ const styles = StyleSheet.create({
   weekCol: {
     flex: 1,
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   weekLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 10,
-    fontWeight: '800',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 11,
+    lineHeight: 15,
     color: colors.inkSoft,
+    fontVariant: ['tabular-nums'],
+  },
+  weekLabelFilled: {
+    fontFamily: 'Nunito_600SemiBold',
+    color: colors.ink,
   },
   weekLabelToday: {
     color: colors.ink,
+    fontFamily: 'Nunito_600SemiBold',
   },
   petalStack: {
     width: '100%',
     alignItems: 'center',
-    gap: 4,
-    paddingVertical: 8,
+    gap: 6,
+    paddingVertical: 10,
     borderRadius: 12,
-    backgroundColor: '#FBF8F2',
+    backgroundColor: colors.surfaceTint,
   },
   petalStackToday: {
-    backgroundColor: '#FBF1DE',
+    backgroundColor: colors.goldSoft,
   },
   petal: {
     width: 10,
@@ -826,31 +795,32 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   weekFoot: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 8.5,
-    fontWeight: '700',
-    color: colors.ghost,
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 10,
+    lineHeight: 14,
+    color: colors.inkMuted,
     textAlign: 'center',
+    fontVariant: ['tabular-nums'],
   },
   statRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: spacing.md,
+    marginBottom: 12,
   },
   stat: { flex: 1, alignItems: 'center' },
   statN: {
-    fontFamily: 'Fraunces_700Bold',
-    fontSize: 28,
-    fontWeight: '700',
+    fontFamily: 'Fraunces_600SemiBold',
+    fontSize: 26,
+    lineHeight: 34,
+    fontWeight: '600',
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
   },
   statL: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 10.5,
-    fontWeight: '700',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 11,
+    lineHeight: 15,
     color: colors.inkSoft,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
     marginTop: 2,
   },
   barTrack: {
@@ -858,36 +828,36 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: 4,
     overflow: 'hidden',
-    backgroundColor: '#EDE8DD',
+    backgroundColor: colors.paperSunken,
     gap: 2,
   },
   barLived: { backgroundColor: colors.leaf, borderRadius: 4 },
-  barRest: { backgroundColor: '#EDE8DD', borderRadius: 4 },
+  barRest: { backgroundColor: colors.paperSunken, borderRadius: 4 },
   weatherGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: 8,
   },
   weatherCell: {
     width: '47%',
-    backgroundColor: '#FBF8F2',
-    borderRadius: radius.sm,
-    padding: spacing.md,
+    backgroundColor: colors.surfaceTint,
+    borderRadius: 12,
+    padding: 12,
   },
   weatherLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 10.5,
-    fontWeight: '800',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 12,
+    lineHeight: 16,
     color: colors.inkSoft,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
   },
   weatherValue: {
     fontFamily: 'Fraunces_600SemiBold',
     fontSize: 20,
+    lineHeight: 27,
     fontWeight: '600',
     color: colors.ink,
     marginTop: 2,
+    fontVariant: ['tabular-nums'],
   },
   metricRow: {
     flexDirection: 'row',
@@ -896,20 +866,10 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   delta: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 11,
-    fontWeight: '800',
-  },
-  spark: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 3,
-    height: 24,
-    marginTop: 8,
-  },
-  sparkBar: {
-    flex: 1,
-    borderRadius: 2,
+    lineHeight: 15,
+    fontVariant: ['tabular-nums'],
   },
   moodWeek: {
     flexDirection: 'row',
@@ -932,9 +892,6 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 4,
   },
-  moodWeekFace: {
-    fontSize: 11,
-  },
   feelWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -944,33 +901,34 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#F3EEF9',
+    backgroundColor: colors.surfaceTint,
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
   feelWord: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 12.5,
-    fontWeight: '700',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 13,
+    lineHeight: 18,
     color: colors.ink,
   },
   feelCount: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 11,
-    fontWeight: '800',
-    color: '#8D7FAE',
+    lineHeight: 15,
+    color: colors.dusk,
+    fontVariant: ['tabular-nums'],
   },
   dimRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 10,
-    gap: spacing.sm,
+    marginBottom: 12,
+    gap: 8,
   },
   dimName: {
-    fontFamily: 'Nunito_600SemiBold',
-    fontSize: 11,
-    fontWeight: '600',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 12,
+    lineHeight: 17,
     color: colors.ink,
     width: 118,
   },
@@ -978,80 +936,74 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#EDE8DD',
+    backgroundColor: colors.paperSunken,
   },
   dimBarFill: {
     height: 6,
     borderRadius: 3,
-    backgroundColor: colors.sage,
+    backgroundColor: colors.leaf,
   },
   dimScore: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 11,
-    fontWeight: '700',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
     color: colors.inkSoft,
     width: 24,
     textAlign: 'right',
+    fontVariant: ['tabular-nums'],
   },
   insightRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+    alignItems: 'flex-start',
+    gap: 12,
     padding: spacing.lg,
     marginBottom: spacing.md,
   },
-  insightIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    alignItems: 'center',
-    justifyContent: 'center',
+  insightIconBox: {
+    paddingTop: 2,
   },
   insightTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.sm,
+    gap: 8,
   },
   insightTitle: {
     flex: 1,
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 14.5,
-    fontWeight: '800',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.ink,
   },
   insightTag: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 11,
-    fontWeight: '800',
+    lineHeight: 15,
   },
   insightBody: {
     fontFamily: 'Nunito_400Regular',
-    fontSize: 12.5,
+    fontSize: 13,
     color: colors.inkSoft,
-    marginTop: 3,
-    lineHeight: 18,
+    marginTop: 4,
+    lineHeight: 19,
   },
   spotLine: {
-    paddingVertical: 8,
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#EDE8DD',
+    borderBottomColor: colors.hairlineSoft,
   },
   spotLabel: {
-    fontFamily: 'Nunito_800ExtraBold',
-    fontSize: 10.5,
-    fontWeight: '800',
+    fontFamily: 'Nunito_600SemiBold',
+    fontSize: 12,
+    lineHeight: 16,
     color: colors.inkSoft,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
   },
   spotValue: {
-    fontFamily: 'Nunito_700Bold',
-    fontSize: 13.5,
-    fontWeight: '700',
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 13,
+    lineHeight: 19,
     color: colors.ink,
     marginTop: 2,
-    lineHeight: 19,
   },
   emptyText: {
     fontFamily: 'Nunito_400Regular',
@@ -1062,47 +1014,50 @@ const styles = StyleSheet.create({
   checkinRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
+    gap: 8,
+    paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#EDE8DD',
+    borderBottomColor: colors.hairlineSoft,
   },
   checkinDate: {
     fontFamily: 'Nunito_400Regular',
-    fontSize: 11.5,
+    fontSize: 12,
+    lineHeight: 17,
     color: colors.inkSoft,
     width: 84,
+    fontVariant: ['tabular-nums'],
   },
   checkinMood: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#F5F0E5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  moodEmoji: { fontSize: 15 },
-  checkinWord: {
-    flex: 1,
     fontFamily: 'Nunito_600SemiBold',
     fontSize: 12,
+    lineHeight: 17,
+    color: colors.goldInk,
+    minWidth: 32,
+    fontVariant: ['tabular-nums'],
+  },
+  checkinWord: {
+    flex: 1,
+    fontFamily: 'Nunito_400Regular',
+    fontSize: 12,
+    lineHeight: 17,
     color: colors.ink,
-    fontWeight: '600',
   },
   checkinMeta: {
     fontFamily: 'Nunito_400Regular',
-    fontSize: 10.5,
-    color: colors.ghost,
+    fontSize: 11,
+    lineHeight: 15,
+    color: colors.inkMuted,
+    fontVariant: ['tabular-nums'],
   },
   reflectionItem: {
-    paddingVertical: spacing.md,
+    paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#EDE8DD',
+    borderBottomColor: colors.hairlineSoft,
   },
   reflectionPrompt: {
-    fontFamily: 'Nunito_700Bold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 12,
-    fontWeight: '700',
+    lineHeight: 17,
     color: colors.ink,
     marginBottom: 4,
   },
@@ -1114,26 +1069,28 @@ const styles = StyleSheet.create({
   },
   reflectionDate: {
     fontFamily: 'Nunito_400Regular',
-    fontSize: 10,
-    color: colors.ghost,
+    fontSize: 11,
+    lineHeight: 15,
+    color: colors.inkMuted,
     marginTop: 4,
+    fontVariant: ['tabular-nums'],
   },
   moreBtn: {
-    paddingTop: spacing.md,
+    paddingTop: 12,
     alignItems: 'center',
   },
   moreText: {
-    fontFamily: 'Nunito_800ExtraBold',
+    fontFamily: 'Nunito_600SemiBold',
     fontSize: 13,
-    fontWeight: '800',
-    color: colors.ink,
+    lineHeight: 18,
+    color: colors.leafInk,
   },
   logToggle: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    paddingVertical: spacing.md,
-    marginBottom: spacing.sm,
+    paddingVertical: 12,
+    marginBottom: 8,
   },
 });
