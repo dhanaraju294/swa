@@ -27,6 +27,14 @@ import {
 import { startOnboardingSyncListener } from '../src/onboarding/sync';
 import { parseReminders } from '../src/state/appStore';
 
+// Users who pick larger system text must not get clipped or overlapping
+// labels: every Text caps how far it scales with the OS setting. Fixed
+// lineHeights in the type scale stay intact up to 140%.
+(Text as unknown as { defaultProps?: Record<string, unknown> }).defaultProps = {
+  ...((Text as unknown as { defaultProps?: Record<string, unknown> }).defaultProps ?? {}),
+  maxFontSizeMultiplier: 1.4,
+};
+
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);

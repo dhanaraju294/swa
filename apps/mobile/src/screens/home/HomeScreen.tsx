@@ -11,7 +11,7 @@ import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
 import { PressableScale } from '../../design-system/PressableScale';
 import { AnimatedNumber, StaggerInView } from '../../design-system/motion';
-import { colors, spacing, radius } from '../../design-system/tokens';
+import { layout, colors, spacing, radius } from '../../design-system/tokens';
 import { isoDay } from '../../hooks/appIcon';
 import { useStreak } from '../../hooks/useAwareness';
 import { useDailyCatalog, useDailyDay } from '../../hooks/useDailyJourney';
@@ -139,7 +139,7 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <ScrollView style={styles.container} contentContainerStyle={[styles.content, styles.centered]}>
         {/* Top row: menu + bell */}
         <View style={styles.topRow}>
           <TouchableOpacity
@@ -300,6 +300,12 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  centered: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+
   safe: { flex: 1, backgroundColor: colors.paper },
   container: { flex: 1, backgroundColor: colors.paper },
   content: { padding: spacing.lg, paddingBottom: 112 },

@@ -3,13 +3,14 @@ import { useIsFocused } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { Modal, View, Text, StyleSheet, ScrollView, Switch } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../../design-system/Button';
 import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
 import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
-import { colors, spacing, radius } from '../../design-system/tokens';
+import { layout, colors, spacing, radius } from '../../design-system/tokens';
 import { useStreak } from '../../hooks/useAwareness';
 import { useExportData } from '../../hooks/useExport';
 import { useProfile, useSettings, useDeleteAllData } from '../../hooks/useProfile';
@@ -300,193 +301,196 @@ export default function SettingsScreen() {
 
   return (
     <>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        <View style={styles.titleRow}>
-          <Ionicons name="person-outline" size={22} color={colors.ink} accessible={false} />
-          <Text style={styles.title}>You</Text>
-        </View>
-        <Text style={styles.subtitle}>Your space, your rules.</Text>
-        {notice ? (
-          <Text
-            style={[styles.notice, notice.tone === 'error' && styles.noticeError]}
-            accessibilityRole={notice.tone === 'error' ? 'alert' : 'text'}
-            accessibilityLiveRegion="polite"
-          >
-            {notice.message}
-          </Text>
-        ) : null}
-
-        <Card style={styles.card} bordered>
-          <EyebrowLabel label="Profile" />
-          <Text style={styles.label}>Display name</Text>
-          <WritingLineInput
-            value={displayName}
-            onChangeText={(value) => {
-              setDisplayName(value);
-              setNotice(null);
-            }}
-            placeholder="Your name"
-            multiline={false}
-            accessibilityLabel="Display name"
-            maxLength={40}
-            returnKeyType="done"
-          />
-          <Button
-            title={savingName ? 'Saving…' : 'Save name'}
-            onPress={handleSaveName}
-            variant="secondary"
-            disabled={savingName}
-            loading={savingName}
-            style={{ marginTop: 12 }}
-          />
-        </Card>
-
-        <Card style={styles.card} bordered>
-          <EyebrowLabel label="Little celebrations" />
-          <View style={styles.row}>
-            <View style={styles.rowInfo}>
-              <Text style={styles.rowLabel}>Celebration sounds</Text>
-              <Text style={styles.rowDesc}>A cheerful sound when you finish an exercise. Home stays quiet.</Text>
-            </View>
-            <Switch
-              value={celebrationSound}
-              onValueChange={setCelebrationSound}
-              trackColor={{ true: colors.leaf, false: colors.paperSunken }}
-              accessibilityLabel="Celebration sounds"
-            />
+      <SafeAreaView style={styles.safe} edges={['top']}>
+        <ScrollView style={styles.container} contentContainerStyle={[styles.content, styles.centered]}>
+          <View style={styles.titleRow}>
+            <Ionicons name="person-outline" size={22} color={colors.ink} accessible={false} />
+            <Text style={styles.title}>You</Text>
           </View>
-          <View style={styles.rowGap} />
-          <View style={styles.row}>
-            <View style={styles.rowInfo}>
-              <Text style={styles.rowLabel}>Celebration haptics</Text>
-              <Text style={styles.rowDesc}>Gentle taps with Sprout's jumps and applause on supported devices.</Text>
-            </View>
-            <Switch
-              value={celebrationHaptics}
-              onValueChange={setCelebrationHaptics}
-              trackColor={{ true: colors.leaf, false: colors.paperSunken }}
-              accessibilityLabel="Celebration haptics"
-            />
-          </View>
-        </Card>
-
-        {widget.supported ? (
-          <Card style={styles.card} bordered>
-            <EyebrowLabel label="Home screen widget" />
-            <Text style={styles.rowLabel}>Keep Blossom close</Text>
-            <Text style={styles.rowDesc}>
-              Add your streak and Blossom to your home screen. Blossom changes mood with your streak.
-            </Text>
-            <Button
-              title={
-                widget.requesting ? 'Opening widget picker…' : widget.requested ? 'Widget requested' : 'Add widget'
-              }
-              onPress={() => {
-                widget.add();
-              }}
-              variant="secondary"
-              disabled={widget.requesting}
-              loading={widget.requesting}
-              style={{ marginTop: 12 }}
-              accessibilityLabel="Add the SWA streak widget to your Android home screen"
-              accessibilityHint="Opens the Android widget picker."
-            />
-          </Card>
-        ) : null}
-
-        <Card style={styles.card} bordered>
-          <EyebrowLabel label="Privacy" />
-          <View style={styles.row}>
-            <View style={styles.rowInfo}>
-              <Text style={styles.rowLabel}>App Lock</Text>
-              <Text style={styles.rowDesc}>
-                Require a 4-digit passcode when you reopen the app. There is no in-app passcode recovery, so choose one
-                you can remember.
-              </Text>
-            </View>
-            <Switch
-              value={lockEnabled}
-              disabled={savingPasscode}
-              onValueChange={handleLockToggle}
-              trackColor={{ true: colors.leaf, false: colors.paperSunken }}
-              accessibilityLabel="App Lock"
-              accessibilityHint="Require your four-digit passcode when reopening the app"
-              accessibilityState={{ checked: lockEnabled, disabled: savingPasscode }}
-            />
-          </View>
-        </Card>
-
-        <Card style={styles.card} bordered>
-          <EyebrowLabel label="Reminders" />
-          <Text style={styles.rowDesc}>
-            A daily tap on the shoulder. You choose the times. Nothing is required when it arrives.
-          </Text>
-          <ReminderRow
-            title="Morning reflection"
-            subtitle="Arrive before the day runs you"
-            slot={reminders.morning}
-            disabled={savingReminders}
-            onChange={(slot) => persistReminders({ ...reminders, morning: slot })}
-          />
-          <ReminderRow
-            title="Evening reflection"
-            subtitle="Look back before sleep"
-            slot={reminders.evening}
-            disabled={savingReminders}
-            onChange={(slot) => persistReminders({ ...reminders, evening: slot })}
-          />
-          {reminderError ? (
-            <Text style={styles.inlineError} accessibilityRole="alert" accessibilityLiveRegion="polite">
-              {reminderError}
+          <Text style={styles.subtitle}>Your space, your rules.</Text>
+          {notice ? (
+            <Text
+              style={[styles.notice, notice.tone === 'error' && styles.noticeError]}
+              accessibilityRole={notice.tone === 'error' ? 'alert' : 'text'}
+              accessibilityLiveRegion="polite"
+            >
+              {notice.message}
             </Text>
           ) : null}
-        </Card>
 
-        <Card style={styles.card} bordered>
-          <EyebrowLabel label="Your data" />
-          <Text style={styles.rowDesc}>
-            Export a JSON copy of locally stored journal entries, check-ins, progress, settings, your setup profile and
-            in-progress drafts. The app-lock passcode is not exported. The file can be shared outside the app; exported
-            copies are not removed by local deletion. Selected setup details, including goals and an optional email,
-            sync to Supabase when connected.
-          </Text>
-          <Button
-            title={exporting ? 'Exporting...' : 'Export all data'}
-            onPress={handleExport}
-            disabled={exporting}
-            loading={exporting}
-            style={{ marginTop: 12 }}
-          />
-        </Card>
+          <Card style={styles.card} bordered>
+            <EyebrowLabel label="Profile" />
+            <Text style={styles.label}>Display name</Text>
+            <WritingLineInput
+              value={displayName}
+              onChangeText={(value) => {
+                setDisplayName(value);
+                setNotice(null);
+              }}
+              placeholder="Your name"
+              multiline={false}
+              accessibilityLabel="Display name"
+              maxLength={40}
+              returnKeyType="done"
+            />
+            <Button
+              title={savingName ? 'Saving…' : 'Save name'}
+              onPress={handleSaveName}
+              variant="secondary"
+              disabled={savingName}
+              loading={savingName}
+              style={{ marginTop: 12 }}
+            />
+          </Card>
 
-        <Card style={styles.card} bordered>
-          <EyebrowLabel label="Delete data" />
-          <Text style={styles.rowDesc}>
-            Permanently delete journal entries, check-ins, progress, settings and in-progress drafts stored by this app
-            on this device. Exported files and setup details already synced online are not removed.
-          </Text>
-          <Button
-            title={deleting ? 'Deleting...' : 'Delete local app data'}
-            onPress={handleDelete}
-            color={colors.error}
-            disabled={deleting || confirmingDelete}
-            loading={deleting}
-            style={{ marginTop: 12 }}
-          />
-        </Card>
+          <Card style={styles.card} bordered>
+            <EyebrowLabel label="Little celebrations" />
+            <View style={styles.row}>
+              <View style={styles.rowInfo}>
+                <Text style={styles.rowLabel}>Celebration sounds</Text>
+                <Text style={styles.rowDesc}>A cheerful sound when you finish an exercise. Home stays quiet.</Text>
+              </View>
+              <Switch
+                value={celebrationSound}
+                onValueChange={setCelebrationSound}
+                trackColor={{ true: colors.leaf, false: colors.paperSunken }}
+                accessibilityLabel="Celebration sounds"
+              />
+            </View>
+            <View style={styles.rowGap} />
+            <View style={styles.row}>
+              <View style={styles.rowInfo}>
+                <Text style={styles.rowLabel}>Celebration haptics</Text>
+                <Text style={styles.rowDesc}>Gentle taps with Sprout's jumps and applause on supported devices.</Text>
+              </View>
+              <Switch
+                value={celebrationHaptics}
+                onValueChange={setCelebrationHaptics}
+                trackColor={{ true: colors.leaf, false: colors.paperSunken }}
+                accessibilityLabel="Celebration haptics"
+              />
+            </View>
+          </Card>
 
-        <Card style={styles.card} bordered>
-          <EyebrowLabel label="About" />
-          <Text style={styles.aboutTitle}>The Inward Journey</Text>
-          <Text style={styles.aboutBody}>
-            A self-awareness companion with a morning arrival, one small practice and an evening look-back. Your
-            journal, check-ins and progress are stored locally; setup details you choose may sync online when connected.
-          </Text>
-          <Text style={styles.version}>Version 0.1.0</Text>
-        </Card>
+          {widget.supported ? (
+            <Card style={styles.card} bordered>
+              <EyebrowLabel label="Home screen widget" />
+              <Text style={styles.rowLabel}>Keep Blossom close</Text>
+              <Text style={styles.rowDesc}>
+                Add your streak and Blossom to your home screen. Blossom changes mood with your streak.
+              </Text>
+              <Button
+                title={
+                  widget.requesting ? 'Opening widget picker…' : widget.requested ? 'Widget requested' : 'Add widget'
+                }
+                onPress={() => {
+                  widget.add();
+                }}
+                variant="secondary"
+                disabled={widget.requesting}
+                loading={widget.requesting}
+                style={{ marginTop: 12 }}
+                accessibilityLabel="Add the SWA streak widget to your Android home screen"
+                accessibilityHint="Opens the Android widget picker."
+              />
+            </Card>
+          ) : null}
 
-        <View style={{ height: 80 }} />
-      </ScrollView>
+          <Card style={styles.card} bordered>
+            <EyebrowLabel label="Privacy" />
+            <View style={styles.row}>
+              <View style={styles.rowInfo}>
+                <Text style={styles.rowLabel}>App Lock</Text>
+                <Text style={styles.rowDesc}>
+                  Require a 4-digit passcode when you reopen the app. There is no in-app passcode recovery, so choose
+                  one you can remember.
+                </Text>
+              </View>
+              <Switch
+                value={lockEnabled}
+                disabled={savingPasscode}
+                onValueChange={handleLockToggle}
+                trackColor={{ true: colors.leaf, false: colors.paperSunken }}
+                accessibilityLabel="App Lock"
+                accessibilityHint="Require your four-digit passcode when reopening the app"
+                accessibilityState={{ checked: lockEnabled, disabled: savingPasscode }}
+              />
+            </View>
+          </Card>
+
+          <Card style={styles.card} bordered>
+            <EyebrowLabel label="Reminders" />
+            <Text style={styles.rowDesc}>
+              A daily tap on the shoulder. You choose the times. Nothing is required when it arrives.
+            </Text>
+            <ReminderRow
+              title="Morning reflection"
+              subtitle="Arrive before the day runs you"
+              slot={reminders.morning}
+              disabled={savingReminders}
+              onChange={(slot) => persistReminders({ ...reminders, morning: slot })}
+            />
+            <ReminderRow
+              title="Evening reflection"
+              subtitle="Look back before sleep"
+              slot={reminders.evening}
+              disabled={savingReminders}
+              onChange={(slot) => persistReminders({ ...reminders, evening: slot })}
+            />
+            {reminderError ? (
+              <Text style={styles.inlineError} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                {reminderError}
+              </Text>
+            ) : null}
+          </Card>
+
+          <Card style={styles.card} bordered>
+            <EyebrowLabel label="Your data" />
+            <Text style={styles.rowDesc}>
+              Export a JSON copy of locally stored journal entries, check-ins, progress, settings, your setup profile
+              and in-progress drafts. The app-lock passcode is not exported. The file can be shared outside the app;
+              exported copies are not removed by local deletion. Selected setup details, including goals and an optional
+              email, sync to Supabase when connected.
+            </Text>
+            <Button
+              title={exporting ? 'Exporting...' : 'Export all data'}
+              onPress={handleExport}
+              disabled={exporting}
+              loading={exporting}
+              style={{ marginTop: 12 }}
+            />
+          </Card>
+
+          <Card style={styles.card} bordered>
+            <EyebrowLabel label="Delete data" />
+            <Text style={styles.rowDesc}>
+              Permanently delete journal entries, check-ins, progress, settings and in-progress drafts stored by this
+              app on this device. Exported files and setup details already synced online are not removed.
+            </Text>
+            <Button
+              title={deleting ? 'Deleting...' : 'Delete local app data'}
+              onPress={handleDelete}
+              color={colors.error}
+              disabled={deleting || confirmingDelete}
+              loading={deleting}
+              style={{ marginTop: 12 }}
+            />
+          </Card>
+
+          <Card style={styles.card} bordered>
+            <EyebrowLabel label="About" />
+            <Text style={styles.aboutTitle}>The Inward Journey</Text>
+            <Text style={styles.aboutBody}>
+              A self-awareness companion with a morning arrival, one small practice and an evening look-back. Your
+              journal, check-ins and progress are stored locally; setup details you choose may sync online when
+              connected.
+            </Text>
+            <Text style={styles.version}>Version 0.1.0</Text>
+          </Card>
+
+          <View style={{ height: 80 }} />
+        </ScrollView>
+      </SafeAreaView>
 
       <Modal
         visible={widgetPopupVisible}
@@ -731,6 +735,12 @@ function TimeChip({
 }
 
 const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.paper },
+  centered: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
   container: { flex: 1, backgroundColor: colors.paper },
   content: { padding: spacing.lg, paddingBottom: 100 },
   titleRow: {

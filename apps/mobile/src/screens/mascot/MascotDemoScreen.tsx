@@ -1,6 +1,7 @@
 import { useIsFocused } from '@react-navigation/native';
 import React, { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MASCOT_EMOTIONS, MASCOT_LABELS, SproutMascot } from '../../components/SproutMascot';
 import type { MascotEmotion } from '../../components/SproutMascot';
@@ -15,84 +16,88 @@ export default function MascotDemoScreen() {
   const [paused, setPaused] = useState(false);
   const [replay, setReplay] = useState(0);
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.eyebrow}>SWA · Mascot studio</Text>
-      <Text style={styles.title}>A little sprout. A lot of joy.</Text>
-      <SproutMascot
-        emotion={emotion}
-        size={300}
-        muted={muted}
-        hapticsEnabled={haptics}
-        active={focused && !paused}
-        replayKey={replay}
-      />
-      <Text accessibilityLiveRegion="polite" style={styles.label}>
-        {MASCOT_LABELS[emotion]}
-      </Text>
-      <View style={styles.grid}>
-        {MASCOT_EMOTIONS.map((state) => (
-          <Pressable
-            key={state}
-            accessibilityRole="button"
-            accessibilityState={{ selected: state === emotion }}
-            onPress={() => {
-              setEmotion(state);
-              setReplay((n) => n + 1);
-            }}
-            style={[styles.button, emotion === state && styles.selected]}
-          >
-            <Text style={[styles.buttonText, emotion === state && styles.selectedText]}>{MASCOT_LABELS[state]}</Text>
-          </Pressable>
-        ))}
-      </View>
-      <View style={styles.settings}>
-        <View style={styles.row}>
-          <Text style={styles.buttonText}>Sound</Text>
-          <Switch
-            accessibilityLabel="Sound"
-            value={!muted}
-            onValueChange={(value) => setMuted(!value)}
-            trackColor={{ true: colors.leaf, false: colors.paperSunken }}
-          />
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView contentContainerStyle={[styles.container, styles.centered]}>
+        <Text style={styles.eyebrow}>SWA · Mascot studio</Text>
+        <Text style={styles.title}>A little sprout. A lot of joy.</Text>
+        <SproutMascot
+          emotion={emotion}
+          size={300}
+          muted={muted}
+          hapticsEnabled={haptics}
+          active={focused && !paused}
+          replayKey={replay}
+        />
+        <Text accessibilityLiveRegion="polite" style={styles.label}>
+          {MASCOT_LABELS[emotion]}
+        </Text>
+        <View style={styles.grid}>
+          {MASCOT_EMOTIONS.map((state) => (
+            <Pressable
+              key={state}
+              accessibilityRole="button"
+              accessibilityState={{ selected: state === emotion }}
+              onPress={() => {
+                setEmotion(state);
+                setReplay((n) => n + 1);
+              }}
+              style={[styles.button, emotion === state && styles.selected]}
+            >
+              <Text style={[styles.buttonText, emotion === state && styles.selectedText]}>{MASCOT_LABELS[state]}</Text>
+            </Pressable>
+          ))}
         </View>
-        <View style={styles.row}>
-          <Text style={styles.buttonText}>Haptics{Platform.OS === 'web' ? ' (native device only)' : ''}</Text>
-          <Switch
-            accessibilityLabel="Haptics"
-            disabled={Platform.OS === 'web'}
-            value={haptics}
-            onValueChange={setHaptics}
-            trackColor={{ true: colors.leaf, false: colors.paperSunken }}
-          />
+        <View style={styles.settings}>
+          <View style={styles.row}>
+            <Text style={styles.buttonText}>Sound</Text>
+            <Switch
+              accessibilityLabel="Sound"
+              value={!muted}
+              onValueChange={(value) => setMuted(!value)}
+              trackColor={{ true: colors.leaf, false: colors.paperSunken }}
+            />
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.buttonText}>Haptics{Platform.OS === 'web' ? ' (native device only)' : ''}</Text>
+            <Switch
+              accessibilityLabel="Haptics"
+              disabled={Platform.OS === 'web'}
+              value={haptics}
+              onValueChange={setHaptics}
+              trackColor={{ true: colors.leaf, false: colors.paperSunken }}
+            />
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.buttonText}>Pause animation</Text>
+            <Switch
+              accessibilityLabel="Pause animation"
+              value={paused}
+              onValueChange={setPaused}
+              trackColor={{ true: colors.leaf, false: colors.paperSunken }}
+            />
+          </View>
         </View>
-        <View style={styles.row}>
-          <Text style={styles.buttonText}>Pause animation</Text>
-          <Switch
-            accessibilityLabel="Pause animation"
-            value={paused}
-            onValueChange={setPaused}
-            trackColor={{ true: colors.leaf, false: colors.paperSunken }}
-          />
-        </View>
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          setPaused(false);
-          setReplay((n) => n + 1);
-        }}
-        style={styles.button}
-      >
-        <Text style={styles.buttonText}>Replay this emotion</Text>
-      </Pressable>
-      <Text style={styles.note}>
-        Sound and haptics are opt-in. System Reduce Motion is respected. Feedback pauses when this screen loses focus or
-        the app backgrounds. Audio respects the device's silent-mode policy.
-      </Text>
-    </ScrollView>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            setPaused(false);
+            setReplay((n) => n + 1);
+          }}
+          style={styles.button}
+        >
+          <Text style={styles.buttonText}>Replay this emotion</Text>
+        </Pressable>
+        <Text style={styles.note}>
+          Sound and haptics are opt-in. System Reduce Motion is respected. Feedback pauses when this screen loses focus
+          or the app backgrounds. Audio respects the device's silent-mode policy.
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.paper },
+  centered: { width: '100%', maxWidth: 600, alignSelf: 'center' },
   container: {
     flexGrow: 1,
     alignItems: 'center',

@@ -62,6 +62,11 @@ export const spacing = {
   xxxl: 40,
 } as const;
 
+/** Layout: content caps so tablets and large phones keep readable line lengths. */
+export const layout = {
+  maxContentWidth: 600,
+} as const;
+
 /** Nested radii: an inner radius equals the outer radius minus its padding. */
 export const radius = {
   sm: 10,

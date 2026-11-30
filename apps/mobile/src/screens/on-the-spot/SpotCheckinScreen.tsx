@@ -17,7 +17,7 @@ import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
 import { PressableScale } from '../../design-system/PressableScale';
 import { SpringBar } from '../../design-system/motion';
-import { colors, spacing, radius } from '../../design-system/tokens';
+import { layout, colors, spacing, radius } from '../../design-system/tokens';
 import { useLatestSpotCheckin, useSaveSpotCheckin } from '../../hooks/useSpotCheckins';
 import { useUI } from '../../hooks/useUI';
 import type { SpotCheckinInput } from '../../native/InwardEngine';
@@ -204,7 +204,7 @@ export default function SpotCheckinScreen() {
           <Ionicons name="close" size={22} color={colors.ink} accessible={false} />
         </PressableScale>
       </View>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.scroll, styles.centered]} keyboardShouldPersistTaps="handled">
         <Card tint={def.tint} style={styles.card}>
           <EyebrowLabel label={def.label} />
           {def.intro ? <Text style={styles.intro}>{def.intro}</Text> : null}
@@ -450,9 +450,10 @@ const styles = StyleSheet.create({
   scaleHint: { fontFamily: 'Nunito_400Regular', fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginBottom: 8 },
   scaleRow: { flexDirection: 'row', justifyContent: 'space-between', marginVertical: 12 },
   scaleDot: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    flex: 1,
+    maxWidth: 52,
+    aspectRatio: 1,
+    borderRadius: 26,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,

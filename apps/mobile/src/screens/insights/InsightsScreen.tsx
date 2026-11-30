@@ -8,7 +8,7 @@ import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
 import { PressableScale } from '../../design-system/PressableScale';
 import { AnimatedNumber } from '../../design-system/motion';
-import { colors, spacing } from '../../design-system/tokens';
+import { layout, colors, spacing } from '../../design-system/tokens';
 import { useAwarenessSnapshot, useStreak } from '../../hooks/useAwareness';
 import { useCheckins } from '../../hooks/useCheckins';
 import { useDailyCatalog } from '../../hooks/useDailyJourney';
@@ -187,7 +187,7 @@ export default function InsightsScreen() {
         <Text style={styles.headerTitle}>Insights</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.content, styles.centered]} showsVerticalScrollIndicator={false}>
         <Text style={styles.lead}>{headline.title}</Text>
         <Text style={styles.leadBody}>{headline.body}</Text>
 
@@ -635,6 +635,12 @@ function SpotLine({ label, value }: { label: string; value: string | undefined }
 }
 
 const styles = StyleSheet.create({
+  centered: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+
   container: { flex: 1, backgroundColor: colors.paper },
   header: {
     paddingHorizontal: spacing.lg,

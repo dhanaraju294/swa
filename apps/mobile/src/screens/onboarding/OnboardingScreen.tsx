@@ -13,7 +13,7 @@ import { PillSlider } from '../../design-system/PillSlider';
 import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
 import { SpringBar, StaggerInView } from '../../design-system/motion';
-import { colors, spacing, radius } from '../../design-system/tokens';
+import { layout, colors, spacing, radius } from '../../design-system/tokens';
 import { useSaveCheckin } from '../../hooks/useCheckins';
 import { useProfile } from '../../hooks/useProfile';
 import { setSecureFlag } from '../../native/secureFlag';
@@ -235,7 +235,7 @@ export default function OnboardingScreen() {
               <Text style={styles.stepLabel}>Step {step} of 7</Text>
             </View>
 
-            <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+            <ScrollView contentContainerStyle={[styles.scroll, styles.centered]} keyboardShouldPersistTaps="handled">
               <StaggerInView key={step} index={0} y={10}>
                 {step < 7 ? (
                   <>
@@ -697,6 +697,12 @@ function Pill({ label, selected, onPress }: { label: string; selected: boolean; 
 }
 
 const styles = StyleSheet.create({
+  centered: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+
   safe: { flex: 1, backgroundColor: colors.paper },
   hydrating: { alignItems: 'center', justifyContent: 'center', gap: 8 },
   welcome: {

@@ -11,7 +11,7 @@ import { PetalMark } from '../../design-system/PetalMark';
 import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
 import { PopInView, SkeletonPulse, SpringBar, StaggerInView } from '../../design-system/motion';
-import { colors, spacing, radius } from '../../design-system/tokens';
+import { layout, colors, spacing, radius } from '../../design-system/tokens';
 import { useDailyCatalog, useDailyDay, useSaveJourneyPart, useStoredPartAnswers } from '../../hooks/useDailyJourney';
 import { useUI } from '../../hooks/useUI';
 import { shouldCelebrateExercise } from '../../journey/completionCelebration';
@@ -356,7 +356,7 @@ export default function SessionScreen() {
           </View>
         ) : (
           <ScrollView
-            contentContainerStyle={styles.scroll}
+            contentContainerStyle={[styles.scroll, styles.centered]}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
@@ -1064,6 +1064,12 @@ function ThisOrThatBody({
 }
 
 const styles = StyleSheet.create({
+  centered: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+
   safe: { flex: 1, backgroundColor: colors.paper },
   center: {
     flex: 1,

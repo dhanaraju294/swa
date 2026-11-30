@@ -9,7 +9,7 @@ import { PathMap } from './PathMap';
 import { Button } from '../../design-system/Button';
 import { PressableScale } from '../../design-system/PressableScale';
 import { SkeletonPulse } from '../../design-system/motion';
-import { colors, spacing, radius } from '../../design-system/tokens';
+import { layout, colors, spacing, radius } from '../../design-system/tokens';
 import { useDailyCatalog } from '../../hooks/useDailyJourney';
 
 export default function PathScreen() {
@@ -81,7 +81,7 @@ export default function PathScreen() {
         <Text style={styles.headerTitle}>My Path</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={[styles.content, styles.centered]} showsVerticalScrollIndicator={false}>
         <Text style={styles.mapHead}>Your exercises, one winding road</Text>
         <PathMap catalog={catalog} exerciseDay={exerciseDay} statusByDay={statusByDay} onPressDay={openDay} />
         <Text style={styles.foot}>
@@ -133,6 +133,12 @@ export default function PathScreen() {
 }
 
 const styles = StyleSheet.create({
+  centered: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+
   container: { flex: 1, backgroundColor: colors.paper },
   center: {
     flex: 1,

@@ -10,7 +10,7 @@ import { MoodFacePicker } from '../../design-system/MoodFacePicker';
 import { PillSlider } from '../../design-system/PillSlider';
 import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
-import { colors, spacing, radius } from '../../design-system/tokens';
+import { layout, colors, spacing, radius } from '../../design-system/tokens';
 import { useSaveCheckin } from '../../hooks/useCheckins';
 import { useUI } from '../../hooks/useUI';
 
@@ -74,7 +74,7 @@ export default function OnTheSpotScreen() {
 
       <KeyboardAvoidingView style={styles.keyboardArea} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, styles.centered]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -192,6 +192,12 @@ function SliderHeading({ label, value, ends }: { label: string; value: number; e
 }
 
 const styles = StyleSheet.create({
+  centered: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+
   safe: { flex: 1, backgroundColor: colors.paper },
   keyboardArea: { flex: 1 },
   header: {
