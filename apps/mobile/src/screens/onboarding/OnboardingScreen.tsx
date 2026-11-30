@@ -1,16 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ActivityIndicator,
-  ScrollView,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../../design-system/Button';
@@ -19,7 +10,9 @@ import { EyebrowLabel } from '../../design-system/EyebrowLabel';
 import { MoodFacePicker } from '../../design-system/MoodFacePicker';
 import { PetalMark } from '../../design-system/PetalMark';
 import { PillSlider } from '../../design-system/PillSlider';
+import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
+import { SpringBar, StaggerInView } from '../../design-system/motion';
 import { colors, spacing, radius } from '../../design-system/tokens';
 import { useSaveCheckin } from '../../hooks/useCheckins';
 import { useProfile } from '../../hooks/useProfile';
@@ -221,7 +214,7 @@ export default function OnboardingScreen() {
         ) : (
           <>
             <View style={styles.topBar}>
-              <TouchableOpacity
+              <PressableScale
                 onPress={goBack}
                 disabled={savingStep || finishing}
                 hitSlop={12}
@@ -230,46 +223,48 @@ export default function OnboardingScreen() {
                 accessibilityLabel="Back"
               >
                 <Ionicons name="chevron-back" size={22} color={colors.ink} accessible={false} />
-              </TouchableOpacity>
+              </PressableScale>
               <View
                 style={styles.barTrack}
                 accessibilityRole="progressbar"
                 accessibilityLabel="Setup progress"
                 accessibilityValue={{ min: 0, max: 7, now: step }}
               >
-                <View style={[styles.barFill, { width: `${Math.round((step / 7) * 100)}%` }]} />
+                <SpringBar progress={step / 7} color={colors.leaf} trackColor={colors.paperSunken} />
               </View>
               <Text style={styles.stepLabel}>Step {step} of 7</Text>
             </View>
 
             <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-              {step < 7 ? (
-                <>
-                  <Text style={styles.title}>{STEP_META[step].title}</Text>
-                  <Text style={styles.body}>{STEP_META[step].body}</Text>
-                </>
-              ) : null}
+              <StaggerInView key={step} index={0} y={10}>
+                {step < 7 ? (
+                  <>
+                    <Text style={styles.title}>{STEP_META[step].title}</Text>
+                    <Text style={styles.body}>{STEP_META[step].body}</Text>
+                  </>
+                ) : null}
 
-              {step === 1 && <AboutStep draft={draft} patch={patch} />}
-              {step === 2 && (
-                <ChipGrid
-                  items={GOALS}
-                  selected={draft.goals}
-                  onToggle={(id) => patch({ goals: toggleIn(draft.goals, id) })}
-                />
-              )}
-              {step === 3 && (
-                <ChipGrid
-                  items={CHALLENGES}
-                  selected={draft.challenges}
-                  onToggle={(id) => patch({ challenges: toggleIn(draft.challenges, id) })}
-                  twoCol
-                />
-              )}
-              {step === 4 && <PrefsStep draft={draft} patch={patch} />}
-              {step === 5 && <TimesStep draft={draft} patch={patch} />}
-              {step === 6 && <CheckinStep draft={draft} patch={patch} />}
-              {step === 7 && <BeginStep />}
+                {step === 1 && <AboutStep draft={draft} patch={patch} />}
+                {step === 2 && (
+                  <ChipGrid
+                    items={GOALS}
+                    selected={draft.goals}
+                    onToggle={(id) => patch({ goals: toggleIn(draft.goals, id) })}
+                  />
+                )}
+                {step === 3 && (
+                  <ChipGrid
+                    items={CHALLENGES}
+                    selected={draft.challenges}
+                    onToggle={(id) => patch({ challenges: toggleIn(draft.challenges, id) })}
+                    twoCol
+                  />
+                )}
+                {step === 4 && <PrefsStep draft={draft} patch={patch} />}
+                {step === 5 && <TimesStep draft={draft} patch={patch} />}
+                {step === 6 && <CheckinStep draft={draft} patch={patch} />}
+                {step === 7 && <BeginStep />}
+              </StaggerInView>
             </ScrollView>
 
             <View style={styles.footer}>
@@ -538,7 +533,7 @@ function CheckinStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Part
           {[0, 1, 2, 3, 4, 5].map((value) => {
             const selected = draft.firstSleep === value;
             return (
-              <TouchableOpacity
+              <PressableScale
                 key={value}
                 onPress={() => patch({ firstSleep: value })}
                 style={[styles.sleepPill, selected && styles.sleepPillActive]}
@@ -547,7 +542,7 @@ function CheckinStep({ draft, patch }: { draft: OnboardingDraft; patch: (p: Part
                 accessibilityState={{ checked: selected, selected }}
               >
                 <Text style={[styles.sleepPillText, selected && styles.sleepPillTextActive]}>{value + 3}h</Text>
-              </TouchableOpacity>
+              </PressableScale>
             );
           })}
         </View>
@@ -621,11 +616,10 @@ function ChipGrid({
         {items.map((item) => {
           const on = selected.includes(item.id);
           return (
-            <TouchableOpacity
+            <PressableScale
               key={item.id}
               onPress={() => onToggle(item.id)}
               style={[styles.gridCell, on && styles.choiceOn]}
-              activeOpacity={0.85}
               accessibilityRole="checkbox"
               accessibilityLabel={item.label}
               accessibilityState={{ checked: on, selected: on }}
@@ -634,7 +628,7 @@ function ChipGrid({
               <View style={[styles.check, on && styles.checkOn]}>
                 {on ? <Ionicons name="checkmark" size={12} color="#FFFFFF" /> : null}
               </View>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>
@@ -669,10 +663,9 @@ function ChoiceRow({
   selectionMode?: 'single' | 'multiple';
 }) {
   return (
-    <TouchableOpacity
+    <PressableScale
       onPress={onPress}
       style={[styles.choice, selected && styles.choiceOn]}
-      activeOpacity={0.85}
       accessibilityRole={selectionMode === 'multiple' ? 'checkbox' : 'radio'}
       accessibilityLabel={label}
       accessibilityHint={selectionMode === 'multiple' ? 'Select or clear this option' : 'Select this option'}
@@ -685,22 +678,21 @@ function ChoiceRow({
       <View style={[styles.check, selected && styles.checkOn]}>
         {selected ? <Ionicons name="checkmark" size={12} color="#FFFFFF" /> : null}
       </View>
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
 function Pill({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <TouchableOpacity
+    <PressableScale
       onPress={onPress}
       style={[styles.pill, selected && styles.choiceOn]}
-      activeOpacity={0.85}
       accessibilityRole="radio"
       accessibilityLabel={label}
       accessibilityState={{ checked: selected, selected }}
     >
       <Text style={[styles.pillText, selected && styles.choiceLabelOn]}>{label}</Text>
-    </TouchableOpacity>
+    </PressableScale>
   );
 }
 
@@ -766,15 +758,6 @@ const styles = StyleSheet.create({
   },
   barTrack: {
     flex: 1,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.paperSunken,
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: 4,
-    backgroundColor: colors.leaf,
-    borderRadius: 2,
   },
   stepLabel: {
     fontFamily: 'Nunito_600SemiBold',

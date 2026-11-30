@@ -1,6 +1,6 @@
-import type { Reflection } from '../native/InwardEngine';
 import { addDaysIso, isIsoDay, localIsoDate } from './calendar';
 import { PART_JOURNALS, parseStoredPart, type JourneyPart, type PartStatus } from './types';
+import type { Reflection } from '../native/InwardEngine';
 
 const SESSION_PROMPT = 'session';
 

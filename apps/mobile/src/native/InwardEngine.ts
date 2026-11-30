@@ -49,12 +49,7 @@ export interface InwardEngine {
   getJournalDay(journalId: string, day: number): Promise<JournalDay>;
   getJournalProgress(journalId: string): Promise<JournalProgress>;
   completeJournalDay(journalId: string, day: number): Promise<JournalProgress>;
-  saveReflection(
-    journalId: string,
-    day: number,
-    prompt: string,
-    response: string,
-  ): Promise<Reflection>;
+  saveReflection(journalId: string, day: number, prompt: string, response: string): Promise<Reflection>;
   listReflections(journalId?: string): Promise<Reflection[]>;
   saveSpotCheckin(input: SpotCheckinInput): Promise<SpotCheckin>;
   latestSpotCheckin(): Promise<SpotCheckin | null>;

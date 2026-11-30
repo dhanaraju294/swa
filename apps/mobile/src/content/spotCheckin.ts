@@ -104,7 +104,7 @@ export const SPOT_SCREENS: SpotScreenDef[] = [
         title:
           'Imagine you have to speak in front of your class tomorrow. What is the first story your mind is most likely to tell you?',
         options: [
-          "\"I'm going to mess this up.\"",
+          '"I\'m going to mess this up."',
           '"Everyone will judge me."',
           '"I can handle this."',
           '"I need to prepare perfectly."',
@@ -191,12 +191,7 @@ export const SPOT_SCREENS: SpotScreenDef[] = [
         kind: 'choice',
         field: 'valueDifficult',
         title: 'Which choice was surprisingly difficult to make?',
-        options: [
-          'Success vs. Peace',
-          'Recognition vs. Pride',
-          'Security vs. Exploration',
-          'None were difficult',
-        ],
+        options: ['Success vs. Peace', 'Recognition vs. Pride', 'Security vs. Exploration', 'None were difficult'],
       },
     ],
   },
@@ -306,10 +301,10 @@ export const SPOT_SCREENS: SpotScreenDef[] = [
         field: 'selfCompassionFirst',
         title: 'Which thought sounds most like your instinctive first reaction?',
         options: [
-          "\"I'm not good enough at this.\"",
+          '"I\'m not good enough at this."',
           '"I should have done more."',
           '"This is so unfair."',
-          "\"I'll figure out what went wrong and try again.\"",
+          '"I\'ll figure out what went wrong and try again."',
           '"It is what it is."',
         ],
       },
@@ -319,9 +314,9 @@ export const SPOT_SCREENS: SpotScreenDef[] = [
         title: 'If your closest friend experienced the exact same thing, what would you tell them?',
         options: [
           '"You did your best, and that matters."',
-          "\"Don't be so hard on yourself.\"",
-          "\"One result doesn't define you.\"",
-          "\"Let's take a break and look at it later.\"",
+          '"Don\'t be so hard on yourself."',
+          '"One result doesn\'t define you."',
+          '"Let\'s take a break and look at it later."',
         ],
       },
     ],

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+
 import { readOnboardingRecord } from './store';
 import type { OnboardingDraft, OnboardingRecord } from './types';
 

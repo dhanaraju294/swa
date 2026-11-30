@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getInwardEngine } from '../native/InwardEngineProvider';
+
 import type { JournalProgress, OnTheSpotEntry, Reflection } from '../native/InwardEngine';
+import { getInwardEngine } from '../native/InwardEngineProvider';
 
 export function useJournalProgress(journalId: string) {
   const [data, setData] = useState<JournalProgress | null>(null);

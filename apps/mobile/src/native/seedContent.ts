@@ -21,12 +21,12 @@ type SeedPack = {
   philosophy?: string;
   units: unknown[];
   catalog: unknown[];
-  days: Array<{
+  days: {
     day: number;
     theme: string;
     exercise?: { title?: string };
     [key: string]: unknown;
-  }>;
+  }[];
 };
 
 const SEED = seedPack as SeedPack;

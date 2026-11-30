@@ -8,10 +8,13 @@ export const EXERCISE_CELEBRATION = [
   { emotion: 'thumbs_up', duration: 1400, message: 'Carry this moment of calm into the rest of your day.' },
 ] as const;
 
-export function shouldCelebrateExercise(part: JourneyPart, result: {
-  error: string | null;
-  status: PartStatus | null;
-  isNewCompletion: boolean;
-}): boolean {
+export function shouldCelebrateExercise(
+  part: JourneyPart,
+  result: {
+    error: string | null;
+    status: PartStatus | null;
+    isNewCompletion: boolean;
+  },
+): boolean {
   return part === 'exercise' && result.error === null && result.isNewCompletion && result.status?.exercise === true;
 }

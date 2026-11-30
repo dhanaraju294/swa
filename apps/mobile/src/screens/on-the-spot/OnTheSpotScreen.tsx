@@ -1,13 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '../../design-system/Button';
 import { Card } from '../../design-system/Card';
 import { MoodFacePicker } from '../../design-system/MoodFacePicker';
 import { PillSlider } from '../../design-system/PillSlider';
+import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
 import { colors, spacing, radius } from '../../design-system/tokens';
 import { useSaveCheckin } from '../../hooks/useCheckins';
@@ -58,7 +59,7 @@ export default function OnTheSpotScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity
+        <PressableScale
           onPress={() => router.navigate('/(tabs)')}
           style={styles.headerBack}
           accessibilityRole="button"
@@ -66,7 +67,7 @@ export default function OnTheSpotScreen() {
           hitSlop={8}
         >
           <Ionicons name="arrow-back" size={20} color={colors.ink} accessible={false} />
-        </TouchableOpacity>
+        </PressableScale>
         <Text style={styles.headerTitle}>Check-in</Text>
         <View style={styles.headerBack} />
       </View>
@@ -127,17 +128,16 @@ export default function OnTheSpotScreen() {
               {SLEEP_VALUES.map((value) => {
                 const selected = checkinDraft.sleep === value;
                 return (
-                  <TouchableOpacity
+                  <PressableScale
                     key={value}
                     onPress={() => updateDraft({ sleep: value })}
                     style={[styles.sleepPill, selected && styles.sleepPillActive]}
-                    activeOpacity={0.8}
                     accessibilityRole="radio"
                     accessibilityLabel={`${value + 3} hours`}
                     accessibilityState={{ checked: selected, selected }}
                   >
                     <Text style={[styles.sleepPillText, selected && styles.sleepPillTextActive]}>{value + 3}h</Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 );
               })}
             </View>

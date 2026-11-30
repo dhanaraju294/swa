@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getInwardEngine } from '../native/InwardEngineProvider';
+
 import type { SpotCheckin, SpotCheckinInput } from '../native/InwardEngine';
+import { getInwardEngine } from '../native/InwardEngineProvider';
 
 export function useLatestSpotCheckin() {
   const [data, setData] = useState<SpotCheckin | null>(null);

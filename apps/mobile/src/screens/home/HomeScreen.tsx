@@ -9,6 +9,8 @@ import { SproutMascot } from '../../components/SproutMascot';
 import { Button } from '../../design-system/Button';
 import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
+import { PressableScale } from '../../design-system/PressableScale';
+import { AnimatedNumber, StaggerInView } from '../../design-system/motion';
 import { colors, spacing, radius } from '../../design-system/tokens';
 import { isoDay } from '../../hooks/appIcon';
 import { useStreak } from '../../hooks/useAwareness';
@@ -117,7 +119,7 @@ export default function HomeScreen() {
   const dayFor = (part: JourneyPart) => (part === 'exercise' ? exerciseDay : reflectionDay);
 
   const mascotMood = streakMoodFor(effectiveStreak, now);
-  const streakNum = streakLoading ? '—' : String(mascotMood === 'sad' ? 0 : (effectiveStreak?.currentStreak ?? 0));
+  const streakValue = streakLoading ? null : mascotMood === 'sad' ? 0 : (effectiveStreak?.currentStreak ?? 0);
   const longest = streakLoading ? '—' : String(effectiveStreak?.longestStreak ?? 0);
   const moodBadgeLabel = allDaysDone
     ? 'Journey complete'
@@ -171,37 +173,49 @@ export default function HomeScreen() {
         </Text>
 
         {/* Home stays gently idle. Rewards belong to successfully completed exercises. */}
-        <View style={styles.illustrationCard}>
-          <SproutMascot emotion="idle" size={220} active={isFocused} muted hapticsEnabled={false} />
-          <View style={[styles.moodBadge, mascotMood === 'sad' && styles.moodBadgeSad]}>
-            <View style={[styles.moodDot, mascotMood === 'sad' && styles.moodDotSad]} />
-            <Text style={styles.moodBadgeText}>{moodBadgeLabel}</Text>
+        <StaggerInView index={0}>
+          <View style={styles.illustrationCard}>
+            <SproutMascot emotion="idle" size={220} active={isFocused} muted hapticsEnabled={false} />
+            <View style={[styles.moodBadge, mascotMood === 'sad' && styles.moodBadgeSad]}>
+              <View style={[styles.moodDot, mascotMood === 'sad' && styles.moodDotSad]} />
+              <Text style={styles.moodBadgeText}>{moodBadgeLabel}</Text>
+            </View>
           </View>
-        </View>
+        </StaggerInView>
 
         {/* Your rhythm */}
-        <Card style={styles.rhythmCard}>
-          <EyebrowLabel label="Your rhythm" />
-          <View style={styles.rhythmRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.rhythmNumber}>{streakNum}</Text>
-              <Text style={styles.rhythmLabel}>days showing up for yourself</Text>
+        <StaggerInView index={1}>
+          <Card style={styles.rhythmCard}>
+            <EyebrowLabel label="Your rhythm" />
+            <View style={styles.rhythmRow}>
+              <View style={{ flex: 1 }}>
+                <AnimatedNumber
+                  value={streakValue}
+                  fontSize={44}
+                  lineHeight={52}
+                  color={colors.ink}
+                  accessibilityLabel={
+                    streakValue == null ? 'Your rhythm is loading' : `${streakValue} days showing up for yourself`
+                  }
+                />
+                <Text style={styles.rhythmLabel}>days showing up for yourself</Text>
+              </View>
+              <View style={styles.rhythmMeta}>
+                <Text style={styles.rhythmMetaLabel}>Longest</Text>
+                <Text style={styles.rhythmMetaValue}>{longest} days</Text>
+              </View>
             </View>
-            <View style={styles.rhythmMeta}>
-              <Text style={styles.rhythmMetaLabel}>Longest</Text>
-              <Text style={styles.rhythmMetaValue}>{longest} days</Text>
-            </View>
-          </View>
-          <View style={styles.rhythmDivider} />
-          <Text style={styles.rhythmNote}>
-            Reflections and exercises move independently. Each stays on its current day until you complete it, and the
-            next day opens tomorrow.
-          </Text>
-          <Text style={styles.flowProgressNote}>
-            Reflections: Day {reflectionDay} · {reflectionCompletedDays.length}/{total} complete{'  '}
-            Practice: Day {exerciseDay} · {exerciseCompletedDays.length}/{total} complete
-          </Text>
-        </Card>
+            <View style={styles.rhythmDivider} />
+            <Text style={styles.rhythmNote}>
+              Reflections and exercises move independently. Each stays on its current day until you complete it, and the
+              next day opens tomorrow.
+            </Text>
+            <Text style={styles.flowProgressNote}>
+              Reflections: Day {reflectionDay} · {reflectionCompletedDays.length}/{total} complete{'  '}
+              Practice: Day {exerciseDay} · {exerciseCompletedDays.length}/{total} complete
+            </Text>
+          </Card>
+        </StaggerInView>
 
         {unfinishedNote ? <Text style={styles.lockNote}>{unfinishedNote}</Text> : null}
 
@@ -218,46 +232,47 @@ export default function HomeScreen() {
         ) : null}
 
         {/* The reflection pair and exercise each keep their own sequence day. */}
-        <EyebrowLabel label="Continue your path" />
-        <Card style={styles.pathCard} bordered>
-          {PARTS.map((part, i) => {
-            const meta = PART_META[part];
-            const done = statusFor(part);
-            const day = dayFor(part);
-            return (
-              <TouchableOpacity
-                key={part}
-                onPress={() => open(part)}
-                activeOpacity={0.85}
-                accessibilityRole="button"
-                accessibilityLabel={`${done ? 'Review' : 'Start'} ${part === 'exercise' ? 'practice' : part + ' reflection'}, day ${day}: ${titleFor(part)}. ${done ? 'Completed.' : 'Open.'}`}
-                accessibilityHint="Opens this activity. Your reflection pair and practice progress independently."
-              >
-                <View style={[styles.pathRow, i > 0 && styles.pathRowGap]}>
-                  <View style={[styles.pathIcon, { backgroundColor: meta.tint }]}>
-                    <Ionicons name={meta.icon as 'sunny' | 'leaf' | 'moon'} size={18} color={meta.ink} />
-                  </View>
-                  <View style={styles.pathText}>
-                    <Text style={styles.pathTitle}>{titleFor(part)}</Text>
-                    <Text style={[styles.pathSub, done && styles.pathSubDone]}>
-                      {part === 'exercise' ? `Exercise Day ${day}` : `Reflection Day ${day}`} ·{' '}
-                      {done ? 'Completed' : 'Ready when you are'}
-                    </Text>
-                  </View>
-                  {done ? (
-                    <View style={styles.pathCheck}>
-                      <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+        <StaggerInView index={2}>
+          <EyebrowLabel label="Continue your path" />
+          <Card style={styles.pathCard} bordered>
+            {PARTS.map((part, i) => {
+              const meta = PART_META[part];
+              const done = statusFor(part);
+              const day = dayFor(part);
+              return (
+                <PressableScale
+                  key={part}
+                  onPress={() => open(part)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${done ? 'Review' : 'Start'} ${part === 'exercise' ? 'practice' : part + ' reflection'}, day ${day}: ${titleFor(part)}. ${done ? 'Completed.' : 'Open.'}`}
+                  accessibilityHint="Opens this activity. Your reflection pair and practice progress independently."
+                >
+                  <View style={[styles.pathRow, i > 0 && styles.pathRowGap]}>
+                    <View style={[styles.pathIcon, { backgroundColor: meta.tint }]}>
+                      <Ionicons name={meta.icon as 'sunny' | 'leaf' | 'moon'} size={18} color={meta.ink} />
                     </View>
-                  ) : (
-                    <View style={styles.pathOpen}>
-                      <Ionicons name="ellipse-outline" size={14} color={colors.inkMuted} />
+                    <View style={styles.pathText}>
+                      <Text style={styles.pathTitle}>{titleFor(part)}</Text>
+                      <Text style={[styles.pathSub, done && styles.pathSubDone]}>
+                        {part === 'exercise' ? `Exercise Day ${day}` : `Reflection Day ${day}`} ·{' '}
+                        {done ? 'Completed' : 'Ready when you are'}
+                      </Text>
                     </View>
-                  )}
-                </View>
-              </TouchableOpacity>
-            );
-          })}
-        </Card>
+                    {done ? (
+                      <View style={styles.pathCheck}>
+                        <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                      </View>
+                    ) : (
+                      <View style={styles.pathOpen}>
+                        <Ionicons name="ellipse-outline" size={14} color={colors.inkMuted} />
+                      </View>
+                    )}
+                  </View>
+                </PressableScale>
+              );
+            })}
+          </Card>
+        </StaggerInView>
 
         {!spotCheckinLoading && !spotCheckin ? (
           <Card style={styles.firstCheckinCard} bordered>

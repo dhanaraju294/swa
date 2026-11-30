@@ -1,4 +1,7 @@
 // ─── Day 1: Pause & Notice ────────────────────────────────────────────────────
+import { DAY2_CONTENT, DAY3_CONTENT, DAY4_CONTENT, DAY5_CONTENT, DAY6_CONTENT, DAY7_CONTENT } from './days2_7';
+import { TWENTY_ONE_DAY_CONTENTS } from './twenty_one_days';
+
 export const DAY1_CONTENT = {
   blocks: [
     {
@@ -55,10 +58,7 @@ export const DAY1_CONTENT = {
     },
     {
       type: 'evening-reflection',
-      prompts: [
-        'The moment I felt most present today was...',
-        'What pulled me into autopilot today was...',
-      ],
+      prompts: ['The moment I felt most present today was...', 'What pulled me into autopilot today was...'],
     },
     {
       type: 'pause-point',
@@ -68,19 +68,9 @@ export const DAY1_CONTENT = {
 };
 
 // Re-export all 7-day content
-export {
-  DAY2_CONTENT,
-  DAY3_CONTENT,
-  DAY4_CONTENT,
-  DAY5_CONTENT,
-  DAY6_CONTENT,
-  DAY7_CONTENT,
-} from './days2_7';
+export { DAY2_CONTENT, DAY3_CONTENT, DAY4_CONTENT, DAY5_CONTENT, DAY6_CONTENT, DAY7_CONTENT } from './days2_7';
 
 export { TWENTY_ONE_DAY_CONTENTS } from './twenty_one_days';
-
-import { DAY2_CONTENT, DAY3_CONTENT, DAY4_CONTENT, DAY5_CONTENT, DAY6_CONTENT, DAY7_CONTENT } from './days2_7';
-import { TWENTY_ONE_DAY_CONTENTS } from './twenty_one_days';
 
 export const SEVEN_DAY_CONTENTS = [
   DAY1_CONTENT,

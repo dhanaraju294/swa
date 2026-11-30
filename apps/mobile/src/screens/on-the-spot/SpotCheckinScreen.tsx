@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -15,6 +15,8 @@ import {
 import { Button } from '../../design-system/Button';
 import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
+import { PressableScale } from '../../design-system/PressableScale';
+import { SpringBar } from '../../design-system/motion';
 import { colors, spacing, radius } from '../../design-system/tokens';
 import { useLatestSpotCheckin, useSaveSpotCheckin } from '../../hooks/useSpotCheckins';
 import { useUI } from '../../hooks/useUI';
@@ -129,14 +131,14 @@ export default function SpotCheckinScreen() {
             loading={latestLoading}
             style={styles.cta}
           />
-          <TouchableOpacity
+          <PressableScale
             onPress={closeCheckin}
             style={styles.exitButton}
             accessibilityRole="button"
             accessibilityLabel="Close check-in"
           >
             <Text style={styles.exitText}>Not now</Text>
-          </TouchableOpacity>
+          </PressableScale>
         </View>
       </SafeAreaView>
     );
@@ -169,28 +171,30 @@ export default function SpotCheckinScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.navHeader}>
-        <TouchableOpacity
+        <PressableScale
           onPress={() => setPhase(phase.index > 0 ? { kind: 'screen', index: phase.index - 1 } : { kind: 'opening' })}
           style={styles.navButton}
           accessibilityRole="button"
           accessibilityLabel={phase.index > 0 ? 'Previous question group' : 'Back to check-in introduction'}
         >
           <Ionicons name="chevron-back" size={22} color={colors.ink} accessible={false} />
-        </TouchableOpacity>
-        <View style={styles.progressArea}>
-          <View
-            style={styles.progressTrack}
-            accessibilityRole="progressbar"
-            accessibilityLabel="Check-in progress"
-            accessibilityValue={{ min: 1, max: SPOT_SCREENS.length, now: phase.index + 1 }}
-          >
-            <View style={[styles.progressFill, { width: `${((phase.index + 1) / SPOT_SCREENS.length) * 100}%` }]} />
-          </View>
+        </PressableScale>
+        <View
+          style={styles.progressArea}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Check-in progress"
+          accessibilityValue={{ min: 1, max: SPOT_SCREENS.length, now: phase.index + 1 }}
+        >
+          <SpringBar
+            progress={(phase.index + 1) / SPOT_SCREENS.length}
+            color={colors.leaf}
+            trackColor={colors.paperSunken}
+          />
           <Text style={styles.screenCount}>
             Part {phase.index + 1} of {SPOT_SCREENS.length}
           </Text>
         </View>
-        <TouchableOpacity
+        <PressableScale
           onPress={closeCheckin}
           style={styles.navButton}
           accessibilityRole="button"
@@ -198,7 +202,7 @@ export default function SpotCheckinScreen() {
           accessibilityHint="Your unfinished answers stay saved on this device."
         >
           <Ionicons name="close" size={22} color={colors.ink} accessible={false} />
-        </TouchableOpacity>
+        </PressableScale>
       </View>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <Card tint={def.tint} style={styles.card}>
@@ -262,18 +266,17 @@ function QuestionBlock({
         </Text>
         <View style={styles.scaleRow} accessibilityRole="radiogroup" accessibilityLabel={question.title}>
           {[1, 2, 3, 4, 5].map((n) => (
-            <TouchableOpacity
+            <PressableScale
               key={n}
               style={[styles.scaleDot, value === n && styles.scaleDotActive]}
               onPress={() => onSet(question.field, n)}
-              activeOpacity={0.8}
               accessibilityRole="radio"
               accessibilityLabel={`${n} of 5`}
               accessibilityHint={`${question.low} to ${question.high}`}
               accessibilityState={{ checked: value === n, selected: value === n }}
             >
               <Text style={[styles.scaleDotText, value === n && styles.scaleDotTextActive]}>{n}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           ))}
         </View>
       </View>
@@ -287,17 +290,16 @@ function QuestionBlock({
         <Text style={styles.thisOrThatHint}>Choose the one that feels more meaningful</Text>
         <View style={styles.pairRow} accessibilityRole="radiogroup" accessibilityLabel={question.prompt}>
           {[question.left, question.right].map((opt) => (
-            <TouchableOpacity
+            <PressableScale
               key={opt}
               style={[styles.option, styles.pairOption, value === opt && styles.optionActive]}
               onPress={() => onSet(question.field, opt)}
-              activeOpacity={0.85}
               accessibilityRole="radio"
               accessibilityLabel={opt}
               accessibilityState={{ checked: value === opt, selected: value === opt }}
             >
               <Text style={styles.optionText}>{opt}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           ))}
         </View>
       </View>
@@ -309,17 +311,16 @@ function QuestionBlock({
       <Text style={[styles.questionTitle, first && styles.questionFirst]}>{question.title}</Text>
       <View accessibilityRole="radiogroup" accessibilityLabel={question.title}>
         {question.options.map((opt) => (
-          <TouchableOpacity
+          <PressableScale
             key={opt}
             style={[styles.option, value === opt && styles.optionActive]}
             onPress={() => onSet(question.field, opt)}
-            activeOpacity={0.85}
             accessibilityRole="radio"
             accessibilityLabel={opt}
             accessibilityState={{ checked: value === opt, selected: value === opt }}
           >
             <Text style={styles.optionText}>{opt}</Text>
-          </TouchableOpacity>
+          </PressableScale>
         ))}
       </View>
     </View>
@@ -344,13 +345,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   progressArea: { flex: 1, gap: 4 },
-  progressTrack: {
-    height: 4,
-    borderRadius: 2,
-    overflow: 'hidden',
-    backgroundColor: colors.paperSunken,
-  },
-  progressFill: { height: '100%', borderRadius: 2, backgroundColor: colors.leaf },
   screenCount: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 11,

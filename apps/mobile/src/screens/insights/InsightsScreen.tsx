@@ -6,6 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
+import { PressableScale } from '../../design-system/PressableScale';
+import { AnimatedNumber } from '../../design-system/motion';
 import { colors, spacing } from '../../design-system/tokens';
 import { useAwarenessSnapshot, useStreak } from '../../hooks/useAwareness';
 import { useCheckins } from '../../hooks/useCheckins';
@@ -614,9 +616,7 @@ function PetalDot({ filled, tone }: { filled: boolean; tone: 'sun' | 'leaf' | 'm
 function Stat({ n, label, warn }: { n: number; label: string; warn?: boolean }) {
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${n} ${label}`}>
-      <Text style={[styles.statN, warn && { color: colors.clay }]} accessible={false}>
-        {n}
-      </Text>
+      <AnimatedNumber value={n} fontSize={26} lineHeight={34} color={warn ? colors.clay : colors.ink} />
       <Text style={styles.statL} accessible={false}>
         {label}
       </Text>
@@ -808,14 +808,6 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   stat: { flex: 1, alignItems: 'center' },
-  statN: {
-    fontFamily: 'Fraunces_600SemiBold',
-    fontSize: 26,
-    lineHeight: 34,
-    fontWeight: '600',
-    color: colors.ink,
-    fontVariant: ['tabular-nums'],
-  },
   statL: {
     fontFamily: 'Nunito_400Regular',
     fontSize: 11,

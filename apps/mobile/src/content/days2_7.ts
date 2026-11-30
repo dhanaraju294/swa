@@ -47,7 +47,7 @@ export const DAY2_CONTENT = {
     {
       type: 'reflection-prompts',
       prompts: [
-        'The clearest feeling I\'ve noticed today is... and it feels like...',
+        "The clearest feeling I've noticed today is... and it feels like...",
         'A feeling I often avoid naming or acknowledging is...',
         'When I sit with this feeling instead of pushing it away, I notice...',
       ],
@@ -62,12 +62,12 @@ export const DAY2_CONTENT = {
       type: 'evening-reflection',
       prompts: [
         'The emotion that surprised me most today was...',
-        'A moment today when I didn\'t have a word for what I felt was...',
+        "A moment today when I didn't have a word for what I felt was...",
       ],
     },
     {
       type: 'pause-point',
-      closingLine: 'You\'re doing meaningful work. See you for Day 3.',
+      closingLine: "You're doing meaningful work. See you for Day 3.",
     },
   ],
 };
@@ -106,7 +106,7 @@ export const DAY3_CONTENT = {
       steps: [
         { n: 1, text: 'Sit comfortably. Close your eyes. Breathe naturally.' },
         { n: 2, text: 'Imagine your thoughts as clouds passing across the sky.' },
-        { n: 3, text: 'You don\'t need to follow any cloud. Just watch it drift by.' },
+        { n: 3, text: "You don't need to follow any cloud. Just watch it drift by." },
         { n: 4, text: 'If you get pulled into a thought, gently return to watching.' },
       ],
     },
@@ -136,7 +136,7 @@ export const DAY3_CONTENT = {
     },
     {
       type: 'pause-point',
-      closingLine: 'You\'re halfway through. Day 4 is waiting.',
+      closingLine: "You're halfway through. Day 4 is waiting.",
     },
   ],
 };
@@ -166,14 +166,14 @@ export const DAY4_CONTENT = {
       type: 'learning-card',
       eyebrow: 'BEHAVIORAL SCIENCE',
       headline: 'The Habit Loop',
-      body: 'Every habit runs on a three-part loop: a cue (something that triggers the behavior), a routine (the behavior itself), and a reward (what you get from it). You can\'t change what you can\'t see. But once you can name your cues — a certain person, a time of day, an emotion, a location — you can begin to choose your routine instead of running it automatically.',
+      body: "Every habit runs on a three-part loop: a cue (something that triggers the behavior), a routine (the behavior itself), and a reward (what you get from it). You can't change what you can't see. But once you can name your cues — a certain person, a time of day, an emotion, a location — you can begin to choose your routine instead of running it automatically.",
       fact: 'Habits are driven by dopamine anticipation — the brain rewards you before the behavior even happens. The craving, not the action, is the hook.',
     },
     {
       type: 'guided-exercise',
       title: 'The STOP Technique',
       steps: [
-        { n: 1, text: 'S — Stop whatever you\'re doing. Just pause.' },
+        { n: 1, text: "S — Stop whatever you're doing. Just pause." },
         { n: 2, text: 'T — Take a breath. One conscious inhale and exhale.' },
         { n: 3, text: 'O — Observe your thoughts, feelings, body sensations.' },
         { n: 4, text: 'P — Proceed with awareness and intention.' },
@@ -193,19 +193,19 @@ export const DAY4_CONTENT = {
     {
       type: 'tiny-challenge',
       title: 'Trace One Habit Backwards',
-      body: 'Pick any automatic behavior from today — scrolling, snacking, saying yes when you meant no. Ask: what happened just before? What were you feeling? That\'s your cue. Just knowing it is progress.',
+      body: "Pick any automatic behavior from today — scrolling, snacking, saying yes when you meant no. Ask: what happened just before? What were you feeling? That's your cue. Just knowing it is progress.",
       targetCount: 1,
     },
     {
       type: 'evening-reflection',
       prompts: [
-        'A moment today when I ran on autopilot that I\'d like to do differently is...',
+        "A moment today when I ran on autopilot that I'd like to do differently is...",
         'A trigger I want to become more aware of going forward is...',
       ],
     },
     {
       type: 'pause-point',
-      closingLine: 'You\'re building something real. Day 5 tomorrow.',
+      closingLine: "You're building something real. Day 5 tomorrow.",
     },
   ],
 };
@@ -228,14 +228,14 @@ export const DAY5_CONTENT = {
         { icon: 'circle', label: 'The Tension', sub: 'When living them is hard' },
         { icon: 'check', label: 'Tiny Challenge', sub: 'One values-aligned act' },
         { icon: 'moon', label: 'Evening Reflection', sub: 'Did today reflect you?' },
-        { icon: 'breathe', label: 'Pause Point', sub: 'Return to what\'s real' },
+        { icon: 'breathe', label: 'Pause Point', sub: "Return to what's real" },
       ],
     },
     {
       type: 'learning-card',
       eyebrow: 'ACCEPTANCE & COMMITMENT',
       headline: 'Values Are Not Goals',
-      body: 'Goals are destinations — you can achieve them and they\'re done. Values are directions — you can always move more fully toward them. Honesty isn\'t a goal; it\'s a direction that shapes every conversation. Kindness isn\'t an achievement; it\'s a quality of presence you can bring to any moment. ACT-based psychology finds that value-aligned living dramatically reduces anxiety and increases resilience.',
+      body: "Goals are destinations — you can achieve them and they're done. Values are directions — you can always move more fully toward them. Honesty isn't a goal; it's a direction that shapes every conversation. Kindness isn't an achievement; it's a quality of presence you can bring to any moment. ACT-based psychology finds that value-aligned living dramatically reduces anxiety and increases resilience.",
       fact: 'Living in alignment with your core values is one of the strongest predictors of psychological well-being — more than success, status, or approval.',
     },
     {
@@ -274,7 +274,7 @@ export const DAY5_CONTENT = {
     },
     {
       type: 'pause-point',
-      closingLine: 'Two more days. You\'re doing beautifully. Day 6 awaits.',
+      closingLine: "Two more days. You're doing beautifully. Day 6 awaits.",
     },
   ],
 };
@@ -304,8 +304,8 @@ export const DAY6_CONTENT = {
       type: 'learning-card',
       eyebrow: 'SELF-COMPASSION',
       headline: 'The Inner Critic Is Trying to Help',
-      body: 'The harsh voice inside you didn\'t appear randomly — it was often trying to protect you. "You\'re not good enough" was meant to motivate. "Don\'t try, you\'ll fail" was meant to keep you safe. But research by Dr. Kristin Neff shows that self-compassion — treating yourself with the same warmth you\'d offer a friend — is far more effective than self-criticism for motivation, resilience, and well-being.',
-      fact: 'Self-compassion is not self-indulgence. Studies show it increases accountability — you\'re more willing to acknowledge mistakes when you don\'t fear self-punishment.',
+      body: "The harsh voice inside you didn't appear randomly — it was often trying to protect you. \"You're not good enough\" was meant to motivate. \"Don't try, you'll fail\" was meant to keep you safe. But research by Dr. Kristin Neff shows that self-compassion — treating yourself with the same warmth you'd offer a friend — is far more effective than self-criticism for motivation, resilience, and well-being.",
+      fact: "Self-compassion is not self-indulgence. Studies show it increases accountability — you're more willing to acknowledge mistakes when you don't fear self-punishment.",
     },
     {
       type: 'guided-exercise',
@@ -343,7 +343,7 @@ export const DAY6_CONTENT = {
     },
     {
       type: 'pause-point',
-      closingLine: 'Final day tomorrow. You\'ve come so far. Day 7 awaits.',
+      closingLine: "Final day tomorrow. You've come so far. Day 7 awaits.",
     },
   ],
 };
@@ -373,7 +373,7 @@ export const DAY7_CONTENT = {
       type: 'learning-card',
       eyebrow: 'INTEGRATION',
       headline: 'Awareness Is a Continuous Practice',
-      body: 'This is the last day of your first journal — but not the end of the practice. Self-awareness is not a destination. It\'s a quality of presence you can bring to any moment, any conversation, any choice. The goal was never perfection. It was noticing. You showed up for seven days and looked inward. That is enough. That is everything.',
+      body: "This is the last day of your first journal — but not the end of the practice. Self-awareness is not a destination. It's a quality of presence you can bring to any moment, any conversation, any choice. The goal was never perfection. It was noticing. You showed up for seven days and looked inward. That is enough. That is everything.",
       fact: 'Research on lasting behavioral change shows that 7–21 days of consistent practice creates new neural pathways. You have been rewiring your brain this week.',
     },
     {
@@ -400,7 +400,7 @@ export const DAY7_CONTENT = {
     {
       type: 'tiny-challenge',
       title: 'Write Yourself a Short Letter',
-      body: 'Write a brief note to yourself — as if you\'re speaking from today to Future You. What do you want them to remember? What were you learning? What are you proud of? There are no wrong answers. This is just you, speaking kindly to yourself across time.',
+      body: "Write a brief note to yourself — as if you're speaking from today to Future You. What do you want them to remember? What were you learning? What are you proud of? There are no wrong answers. This is just you, speaking kindly to yourself across time.",
       targetCount: 1,
     },
     {

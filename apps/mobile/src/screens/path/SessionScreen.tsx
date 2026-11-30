@@ -2,24 +2,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useIsFocused } from '@react-navigation/native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  TextInput,
-  Keyboard,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, KeyboardAvoidingView, Platform, TextInput, Keyboard } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ExerciseCompletion } from '../../components/ExerciseCompletion';
 import { Button } from '../../design-system/Button';
 import { PetalMark } from '../../design-system/PetalMark';
+import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
+import { PopInView, SkeletonPulse, SpringBar, StaggerInView } from '../../design-system/motion';
 import { colors, spacing, radius } from '../../design-system/tokens';
 import { useDailyCatalog, useDailyDay, useSaveJourneyPart, useStoredPartAnswers } from '../../hooks/useDailyJourney';
 import { useUI } from '../../hooks/useUI';
@@ -272,8 +263,12 @@ export default function SessionScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
-          <ActivityIndicator color={colors.leafInk} size="large" accessibilityLabel="Loading your activity" />
-          <Text style={styles.body}>Loading this activity…</Text>
+          <SkeletonPulse width={140} height={20} radius={8} />
+          <SkeletonPulse height={120} radius={20} style={{ marginTop: 20 }} />
+          <SkeletonPulse height={48} radius={14} style={{ marginTop: 20 }} />
+          <Text style={styles.body} accessibilityLabel="Loading your activity">
+            Loading this activity…
+          </Text>
         </View>
       </SafeAreaView>
     );
@@ -304,7 +299,7 @@ export default function SessionScreen() {
     <SafeAreaView style={[styles.safe, { backgroundColor: meta.tint }]}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.header}>
-          <TouchableOpacity
+          <PressableScale
             onPress={() => router.back()}
             hitSlop={14}
             style={styles.closeBtn}
@@ -314,7 +309,7 @@ export default function SessionScreen() {
           >
             <Ionicons name="close" size={20} color={colors.inkSoft} accessible={false} />
             <Text style={styles.close}>Close</Text>
-          </TouchableOpacity>
+          </PressableScale>
           <Text style={styles.headerTitle}>
             Day {day} · {meta.label}
           </Text>
@@ -331,15 +326,7 @@ export default function SessionScreen() {
             now: Math.round((done ? 1 : progressValue) * 100),
           }}
         >
-          <View
-            style={[
-              styles.barFill,
-              {
-                width: `${Math.round((done ? 1 : progressValue) * 100)}%`,
-                backgroundColor: meta.soft,
-              },
-            ]}
-          />
+          <SpringBar progress={done ? 1 : progressValue} color={meta.soft} trackColor="rgba(255,255,255,0.75)" />
         </View>
 
         {stored && !done ? (
@@ -352,18 +339,20 @@ export default function SessionScreen() {
 
         {done ? (
           <View style={styles.doneWrap}>
-            <View style={styles.doneCard}>
-              <PetalMark size={56} />
-              <Text style={styles.eyebrow}>{session.eyebrow}</Text>
-              <Text style={styles.doneTitle}>That's it.</Text>
-              <Text style={styles.doneBody}>
-                {part === 'exercise'
-                  ? `You completed Exercise Day ${day}. Your progress is saved.`
-                  : `You completed the ${meta.label.toLowerCase()} reflection for Day ${day}. Your progress is saved.`}
-              </Text>
-              <View style={{ height: spacing.xl }} />
-              <Button title="Back to the path" onPress={() => router.back()} />
-            </View>
+            <PopInView>
+              <View style={styles.doneCard}>
+                <PetalMark size={56} />
+                <Text style={styles.eyebrow}>{session.eyebrow}</Text>
+                <Text style={styles.doneTitle}>That's it.</Text>
+                <Text style={styles.doneBody}>
+                  {part === 'exercise'
+                    ? `You completed Exercise Day ${day}. Your progress is saved.`
+                    : `You completed the ${meta.label.toLowerCase()} reflection for Day ${day}. Your progress is saved.`}
+                </Text>
+                <View style={{ height: spacing.xl }} />
+                <Button title="Back to the path" onPress={() => router.back()} />
+              </View>
+            </PopInView>
           </View>
         ) : (
           <ScrollView
@@ -379,11 +368,15 @@ export default function SessionScreen() {
                 </Text>
               </View>
 
-              <Text style={styles.prompt} accessibilityRole="header">
-                {step?.prompt}
-              </Text>
-              {step?.hint ? <Text style={styles.hint}>{step.hint}</Text> : null}
-              {step ? <StepRenderer step={step} value={answers[step.id]} onChange={write} accent={meta.soft} /> : null}
+              <StaggerInView key={stepIndex} index={0} y={10}>
+                <Text style={styles.prompt} accessibilityRole="header">
+                  {step?.prompt}
+                </Text>
+                {step?.hint ? <Text style={styles.hint}>{step.hint}</Text> : null}
+                {step ? (
+                  <StepRenderer step={step} value={answers[step.id]} onChange={write} accent={meta.soft} />
+                ) : null}
+              </StaggerInView>
 
               {saveError || unexpectedSaveError ? (
                 <View style={styles.saveErrorBox}>
@@ -408,7 +401,7 @@ export default function SessionScreen() {
                   style={styles.primaryBtn}
                 />
                 {step?.allowSkip ? (
-                  <TouchableOpacity
+                  <PressableScale
                     onPress={() => goNext(true)}
                     disabled={saving}
                     style={styles.skipBtn}
@@ -417,7 +410,7 @@ export default function SessionScreen() {
                     accessibilityLabel={session.skipLabel || "That's enough for now"}
                   >
                     <Text style={styles.skipText}>{session.skipLabel || "That's enough for now"}</Text>
-                  </TouchableOpacity>
+                  </PressableScale>
                 ) : null}
               </View>
             </View>
@@ -494,10 +487,9 @@ function TapChoiceBody({
         const isSelected = isOptOther ? isOtherActive : value === opt.id || value === opt.label;
         return (
           <View key={opt.id} style={{ marginBottom: 10 }}>
-            <TouchableOpacity
+            <PressableScale
               onPress={() => onChange(isOptOther ? `other:${otherText}` : opt.label)}
               style={[styles.optionCard, isSelected && styles.optionCardActive]}
-              activeOpacity={0.85}
               accessibilityRole="radio"
               accessibilityLabel={opt.label}
               accessibilityState={{ checked: isSelected, selected: isSelected }}
@@ -513,7 +505,7 @@ function TapChoiceBody({
               <View style={[styles.radioDot, isSelected && styles.radioDotActive]} accessible={false}>
                 {isSelected ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
               </View>
-            </TouchableOpacity>
+            </PressableScale>
 
             {isOptOther && isSelected ? (
               <TextInput
@@ -577,7 +569,7 @@ function MultiChoiceBody({
         const isOther = option.isOther || option.id === 'other';
         const selected = isOther ? otherSelected : selectedList.includes(option.label);
         return (
-          <TouchableOpacity
+          <PressableScale
             key={option.id}
             onPress={() => {
               if (isOther) {
@@ -590,7 +582,6 @@ function MultiChoiceBody({
               }
             }}
             style={[styles.optionCard, selected && styles.optionCardActive]}
-            activeOpacity={0.85}
             accessibilityRole="checkbox"
             accessibilityLabel={option.label}
             accessibilityState={{ checked: selected, selected }}
@@ -606,7 +597,7 @@ function MultiChoiceBody({
             <View style={[styles.multiBox, selected && styles.multiBoxActive]} accessible={false}>
               {selected ? <Ionicons name="checkmark" size={13} color="#FFFFFF" /> : null}
             </View>
-          </TouchableOpacity>
+          </PressableScale>
         );
       })}
       {hasOther && otherSelected ? (
@@ -652,18 +643,17 @@ function ScaleBody({
         {[1, 2, 3, 4, 5].map((number) => {
           const selected = value === String(number);
           return (
-            <TouchableOpacity
+            <PressableScale
               key={number}
               style={[styles.scaleBtn, selected && styles.scaleBtnActive]}
               onPress={() => onChange(String(number))}
-              activeOpacity={0.85}
               accessibilityRole="radio"
               accessibilityLabel={`${number} of 5`}
               accessibilityHint={`${lowLabel} to ${highLabel}`}
               accessibilityState={{ checked: selected, selected }}
             >
               <Text style={[styles.scaleBtnText, selected && styles.scaleBtnTextActive]}>{number}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>
@@ -708,18 +698,17 @@ function SliderBody({
         {[1, 2, 3, 4, 5].map((number) => {
           const selected = numVal === number && value !== undefined;
           return (
-            <TouchableOpacity
+            <PressableScale
               key={number}
               style={[styles.scaleBtn, selected && styles.scaleBtnActive]}
               onPress={() => onChange(String(number))}
-              activeOpacity={0.85}
               accessibilityRole="radio"
               accessibilityLabel={`${number} of 5`}
               accessibilityHint={`${lowLabel} to ${highLabel}`}
               accessibilityState={{ checked: selected, selected }}
             >
               <Text style={[styles.scaleBtnText, selected && styles.scaleBtnTextActive]}>{number}</Text>
-            </TouchableOpacity>
+            </PressableScale>
           );
         })}
       </View>
@@ -755,11 +744,10 @@ function TrueFalseBody({
       {options.map((option) => {
         const selected = value === option.id || value === option.label;
         return (
-          <TouchableOpacity
+          <PressableScale
             key={option.id}
             onPress={() => onChange(option.label)}
             style={[styles.optionCard, selected && styles.optionCardActive]}
-            activeOpacity={0.85}
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ checked: selected, selected }}
@@ -768,7 +756,7 @@ function TrueFalseBody({
             <View style={[styles.radioDot, selected && styles.radioDotActive]} accessible={false}>
               {selected ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
             </View>
-          </TouchableOpacity>
+          </PressableScale>
         );
       })}
       {value && revealText ? (
@@ -1053,11 +1041,10 @@ function ThisOrThatBody({
       {[step.left, step.right].map((option) => {
         const selected = value === option.id || value === option.label;
         return (
-          <TouchableOpacity
+          <PressableScale
             key={option.id}
             onPress={() => onChange(option.label)}
             style={[styles.optionCard, selected && styles.optionCardActive]}
-            activeOpacity={0.85}
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ checked: selected, selected }}
@@ -1069,7 +1056,7 @@ function ThisOrThatBody({
             <View style={[styles.radioDot, selected && styles.radioDotActive]} accessible={false}>
               {selected ? <Ionicons name="checkmark" size={14} color="#FFFFFF" /> : null}
             </View>
-          </TouchableOpacity>
+          </PressableScale>
         );
       })}
     </View>
@@ -1115,13 +1102,8 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   barTrack: {
-    height: 4,
-    backgroundColor: 'rgba(255,255,255,0.75)',
     marginHorizontal: spacing.lg,
-    borderRadius: 2,
-    overflow: 'hidden',
   },
-  barFill: { height: 4, borderRadius: 2 },
   editingBanner: {
     marginHorizontal: spacing.lg,
     marginTop: 8,

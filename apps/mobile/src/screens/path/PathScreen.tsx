@@ -2,11 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useIsFocused } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PathMap } from './PathMap';
 import { Button } from '../../design-system/Button';
+import { PressableScale } from '../../design-system/PressableScale';
+import { SkeletonPulse } from '../../design-system/motion';
 import { colors, spacing, radius } from '../../design-system/tokens';
 import { useDailyCatalog } from '../../hooks/useDailyJourney';
 
@@ -48,8 +50,14 @@ export default function PathScreen() {
   if (loading && !catalog) {
     return (
       <SafeAreaView style={styles.center} edges={['top']}>
-        <ActivityIndicator color={colors.leafInk} accessibilityLabel="Loading your path" />
-        <Text style={styles.muted}>Opening your path…</Text>
+        <View style={{ width: '100%', maxWidth: 360 }}>
+          <SkeletonPulse width={120} height={20} radius={8} />
+          <SkeletonPulse height={280} radius={20} style={{ marginTop: 20 }} />
+          <SkeletonPulse height={72} radius={16} style={{ marginTop: 20 }} />
+        </View>
+        <Text style={styles.muted} accessibilityLabel="Loading your path">
+          Opening your path…
+        </Text>
       </SafeAreaView>
     );
   }
@@ -85,9 +93,8 @@ export default function PathScreen() {
           </Text>
         ) : null}
 
-        <TouchableOpacity
+        <PressableScale
           onPress={() => openExercise()}
-          activeOpacity={0.9}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel={`${allExercisesDone ? 'Review' : 'Open'} exercise, Day ${exerciseDay}. ${exerciseDone ? 'Complete' : 'Still open'}.`}
@@ -118,7 +125,7 @@ export default function PathScreen() {
               style={{ marginLeft: 4 }}
             />
           </View>
-        </TouchableOpacity>
+        </PressableScale>
         <View style={{ height: 40 }} />
       </ScrollView>
     </SafeAreaView>

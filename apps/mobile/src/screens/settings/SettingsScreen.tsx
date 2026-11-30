@@ -2,11 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useIsFocused } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Modal, View, Text, StyleSheet, ScrollView, Switch, TouchableOpacity } from 'react-native';
+import { Modal, View, Text, StyleSheet, ScrollView, Switch } from 'react-native';
 
 import { Button } from '../../design-system/Button';
 import { Card } from '../../design-system/Card';
 import { EyebrowLabel } from '../../design-system/EyebrowLabel';
+import { PressableScale } from '../../design-system/PressableScale';
 import { WritingLineInput } from '../../design-system/WritingLineInput';
 import { colors, spacing, radius } from '../../design-system/tokens';
 import { useStreak } from '../../hooks/useAwareness';
@@ -699,7 +700,7 @@ function TimeChip({
 }) {
   return (
     <View style={[styles.timeChip, disabled && styles.timeChipOff]}>
-      <TouchableOpacity
+      <PressableScale
         onPress={onDec}
         disabled={disabled}
         hitSlop={4}
@@ -709,12 +710,12 @@ function TimeChip({
         accessibilityHint={`Current ${hint} is ${label}`}
       >
         <Ionicons name="remove" size={18} color={colors.inkSoft} accessible={false} />
-      </TouchableOpacity>
+      </PressableScale>
       <View>
         <Text style={styles.timeValue}>{label}</Text>
         <Text style={styles.timeHint}>{hint}</Text>
       </View>
-      <TouchableOpacity
+      <PressableScale
         onPress={onInc}
         disabled={disabled}
         hitSlop={4}
@@ -724,7 +725,7 @@ function TimeChip({
         accessibilityHint={`Current ${hint} is ${label}`}
       >
         <Ionicons name="add" size={18} color={colors.inkSoft} accessible={false} />
-      </TouchableOpacity>
+      </PressableScale>
     </View>
   );
 }
