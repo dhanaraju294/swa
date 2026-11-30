@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { emptyDraft, isValidEmail, parseRecord, toRpcProfile } from '../src/onboarding/types';
+
 import { ONBOARDING_STORE_KEY, readOnboardingRecord, upsertOnboardingDraft } from '../src/onboarding/store';
+import { emptyDraft, isValidEmail, parseRecord, toRpcProfile } from '../src/onboarding/types';
 
 beforeEach(async () => {
   await AsyncStorage.clear();

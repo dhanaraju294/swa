@@ -1,5 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { ONBOARDING_STORE_KEY } from '../src/onboarding/store';
+import { EMAIL_BACKFILL_KEY, flushPendingOnboarding } from '../src/onboarding/sync';
+import { emptyDraft } from '../src/onboarding/types';
+
 // --- mocks for everything sync.ts pulls in that needs a native runtime ------
 const mockRpc = jest.fn().mockResolvedValue({ error: null });
 
@@ -22,10 +26,6 @@ jest.mock('../src/state/appStore', () => ({ serializeReminders: () => '' }));
 jest.mock('../src/notifications/reminders', () => ({
   syncReflectionReminders: async () => {},
 }));
-
-import { EMAIL_BACKFILL_KEY, flushPendingOnboarding } from '../src/onboarding/sync';
-import { ONBOARDING_STORE_KEY } from '../src/onboarding/store';
-import { emptyDraft } from '../src/onboarding/types';
 
 async function seedSyncedRecord(email: string | null) {
   await AsyncStorage.setItem(

@@ -8,7 +8,7 @@ import { colors } from '../design-system/tokens';
 const ACTIVE_COLOR = colors.leafInk;
 const INACTIVE_COLOR = colors.inkMuted;
 
-type TabName = 'home' | 'heart' | 'book' | 'stats-chart' | 'person';
+type TabName = 'home' | 'heart' | 'book' | 'sparkles' | 'stats-chart' | 'person';
 type TabIconName =
   | 'home'
   | 'home-outline'
@@ -16,6 +16,8 @@ type TabIconName =
   | 'heart-outline'
   | 'book'
   | 'book-outline'
+  | 'sparkles'
+  | 'sparkles-outline'
   | 'stats-chart'
   | 'stats-chart-outline'
   | 'person'
@@ -25,6 +27,7 @@ const OUTLINE: Record<TabName, TabIconName> = {
   home: 'home-outline',
   heart: 'heart-outline',
   book: 'book-outline',
+  sparkles: 'sparkles-outline',
   'stats-chart': 'stats-chart-outline',
   person: 'person-outline',
 };
@@ -72,6 +75,10 @@ export default function TabLayout() {
         options={{ title: 'Check-in', tabBarIcon: tabIcon('heart'), tabBarAccessibilityLabel: 'Check-in' }}
       />
       <Tabs.Screen name="journal" options={{ title: 'My Path', tabBarIcon: tabIcon('book') }} />
+      <Tabs.Screen
+        name="games"
+        options={{ title: 'Games', tabBarIcon: tabIcon('sparkles'), tabBarAccessibilityLabel: 'Games arcade' }}
+      />
       <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: tabIcon('stats-chart') }} />
       <Tabs.Screen
         name="settings"

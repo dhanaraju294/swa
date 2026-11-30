@@ -19,7 +19,12 @@ describe('exercise completion reward', () => {
     expect(shouldCelebrateExercise('evening', saved)).toBe(false);
   });
   it('uses all four reward poses, has appreciation copy, and finishes in a few seconds', () => {
-    expect(EXERCISE_CELEBRATION.map((step) => step.emotion)).toEqual(['happy_jump', 'clapping', 'celebration', 'thumbs_up']);
+    expect(EXERCISE_CELEBRATION.map((step) => step.emotion)).toEqual([
+      'happy_jump',
+      'clapping',
+      'celebration',
+      'thumbs_up',
+    ]);
     expect(EXERCISE_CELEBRATION.every((step) => step.duration > 0 && step.message.length > 20)).toBe(true);
     expect(EXERCISE_CELEBRATION.reduce((sum, step) => sum + step.duration, 0)).toBeLessThan(7000);
   });

@@ -1,6 +1,6 @@
+import type { PartStatus } from '../src/journey/types';
 import { currentFlowDay, flowCompletionDates } from '../src/journey/unlock';
 import type { Reflection } from '../src/native/InwardEngine';
-import type { PartStatus } from '../src/journey/types';
 
 const none: PartStatus = { morning: false, exercise: false, evening: false };
 const exerciseOnly: PartStatus = { morning: false, exercise: true, evening: false };

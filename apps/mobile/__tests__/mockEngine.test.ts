@@ -11,8 +11,9 @@
  *    of duplicating it.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { MockCoreEngine } from '../src/native/MockInwardCore';
+
 import type { InwardEngine } from '../src/native/InwardEngine';
+import { MockCoreEngine } from '../src/native/MockInwardCore';
 
 const STORE_KEY = 'inward-mock-engine-v2';
 
@@ -20,8 +21,7 @@ const STORE_KEY = 'inward-mock-engine-v2';
 const settle = () => new Promise((r) => setImmediate(r));
 
 /** The test mock exposes the raw store so tests can inspect raw writes. */
-const rawStore = (): Map<string, string> =>
-  (AsyncStorage as unknown as { _raw: Map<string, string> })._raw;
+const rawStore = (): Map<string, string> => (AsyncStorage as unknown as { _raw: Map<string, string> })._raw;
 
 /** Simulate an app restart: a brand-new engine instance over the same storage. */
 function restart(): InwardEngine {
